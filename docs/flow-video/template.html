@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סרטון: איך סוכן המחקר עובד</title>
+<meta name="claude:search" content="An animated, video-like explainer of a LangChain and LangGraph research agent with human-in-the-loop source approval in Streamlit. It plays like a video with a timeline, chapters, speed and step controls, and shows personified parts of the system moving data along arrows, with the real code lines and a live inspector of where every piece of state is stored. Hebrew, right to left.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#120d0b,#f4ede9);--mut:light-dark(#6b625e,#a99f9a);
+--card:light-dark(#ffffff,#1c1613);--soft:light-dark(#f6f2f0,#1f1916);--line:light-dark(#e4dcd8,#3a302b);
+--acc:#ff4a1c;--ed:#16120f;--edi:#efe6e1;
+--entry:#ff4a1c;--ui:#3b6fd8;--svc:#0e8a8a;--agent:#b5179e;--tools:#d98e04;--cfg:#7a7f87;--ok:#1f9d55;--bad:#d7263d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,system-ui,sans-serif;overflow-x:clip}
+code,.m{font-family:"JetBrains Mono",ui-monospace,monospace}
+button,select{font:inherit;color:inherit}
+.top{padding:18px max(16px,3vw) 8px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.top h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;font-weight:800}
+.top p{margin:0;color:var(--mut);font-size:14px}
+.chaps{display:flex;gap:6px;padding:4px max(16px,3vw) 10px;overflow-x:auto;scrollbar-width:thin}
+.chaps button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px;white-space:nowrap}
+.chaps button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chaps button b{color:var(--acc);margin-inline-end:6px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:0 max(16px,3vw) 28px}
+@media(min-width:1100px){.grid{grid-template-columns:minmax(0,1.62fr) minmax(360px,1fr)}}
+.player{display:flex;flex-direction:column;gap:8px}
+.stagewrap{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+#stage{direction:ltr;display:block;width:100%;height:auto;aspect-ratio:1000/640;user-select:none}
+.cap{display:flex;gap:10px;align-items:baseline;min-height:62px;padding:2px 4px}
+#capch{flex:none;font-size:13px;color:var(--acc);font-weight:700}
+#cap{overflow-wrap:anywhere;margin:0;font-size:clamp(18px,2.4vw,24px);font-weight:700;line-height:1.25}
+.ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctl button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer}
+.ctl button#pp{background:var(--acc);border-color:var(--acc);color:#fff}
+.ctl svg{width:20px;height:20px;fill:currentColor}
+.ctl select{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 8px;font-size:16px}
+#time{font:13px "JetBrains Mono",monospace;color:var(--mut);min-width:96px;text-align:center}
+#scrub{position:relative;flex:1 1 220px;height:44px;cursor:pointer;touch-action:none;outline-offset:2px}
+#scrub .rail{position:absolute;left:0;right:0;top:19px;height:6px;border-radius:3px;background:var(--line)}
+#fill{position:absolute;left:0;top:19px;height:6px;border-radius:3px;background:var(--acc)}
+#knob{position:absolute;top:13px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px var(--bg)}
+.mk{position:absolute;top:8px;width:2px;height:28px;background:var(--ink);opacity:.35;margin-left:-1px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hint{font-size:13px;color:var(--mut);margin:0}
+.side{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);align-content:start}
+@media(min-width:680px) and (max-width:1099px){.side{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.panel{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.panel h2{font-size:15px;margin:0;padding:10px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.panel h2 span{font-weight:400;color:var(--mut);font-size:13px}
+.code{background:var(--ed);color:var(--edi);border-color:#2b231f}
+.code h2{border-color:#2b231f;color:#fff}
+#cpath{direction:ltr;font:600 12px "JetBrains Mono",monospace;color:#ffb39e;overflow-wrap:anywhere;text-align:left}
+#stack{direction:ltr;display:flex;flex-wrap:wrap;gap:4px;padding:8px 12px 0;font:12px "JetBrains Mono",monospace}
+#stack span{background:#2a221e;border-radius:6px;padding:2px 7px;color:#d8cdc7}
+#stack span:last-child{background:var(--acc);color:#fff}
+#cbody{direction:ltr;text-align:left;margin:0;padding:8px 0 12px;font:12.5px/1.6 "JetBrains Mono",monospace;max-height:330px;overflow:auto}
+#cbody div{display:flex;white-space:pre;padding-right:12px;transition:background .3s}
+#cbody i{font-style:normal;flex:none;width:44px;text-align:right;padding-right:12px;color:#6f625b;user-select:none}
+#cbody div.hl{background:rgba(255,74,28,.22);box-shadow:inset 3px 0 0 var(--acc)}
+#cbody div.hl i{color:#ffb39e}
+.k{color:#ff8a65}.s{color:#9ccc65}.c{color:#8d817a;font-style:italic}.n{color:#ffcc80}.d{color:#80cbc4}
+#insp{padding:8px 12px 12px;display:grid;gap:10px}
+.ig{border:1px solid var(--line);border-radius:10px;padding:8px 10px;transition:border-color .4s,box-shadow .4s}
+.ig.chg{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 25%,transparent)}
+.ig h3{margin:0 0 4px;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ig h3 small{font-weight:400;color:var(--mut);font-size:13px}
+.ig h3 i{width:10px;height:10px;border-radius:3px;flex:none}
+.kv{direction:ltr;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 10px;font:12.5px/1.5 "JetBrains Mono",monospace}
+.kv b{font-weight:600;color:var(--mut)}
+.kv span{overflow-wrap:anywhere}
+.kv span.new{color:var(--acc);font-weight:600}
+.chips{direction:ltr;display:flex;flex-wrap:wrap;gap:4px;font:12px "JetBrains Mono",monospace}
+.chips span{border-radius:6px;padding:1px 7px;color:#fff}
+.none{color:var(--mut);font-size:13px}
+.foot{padding:0 max(16px,3vw) 30px;color:var(--mut);font-size:13px}
+/* stage */
+#stage text{fill:var(--ink);font-family:Heebo,system-ui,sans-serif}
+#stage .m{font-family:"JetBrains Mono",monospace}
+#stage .mut{fill:var(--mut)}
+#stage .w{fill:#fff}
+#stage .b{font-weight:700}
+.ac{transition:opacity .35s}
+.ac .bx{fill:var(--card);stroke:var(--c);stroke-width:1.4}
+.ac.on .bx{stroke-width:3;fill:color-mix(in srgb,var(--c) 13%,var(--card))}
+.focus .ac:not(.on){opacity:.32}
+.focus .ac.keep{opacity:1}
+.band{opacity:.07}
+.trk{stroke:var(--mut);stroke-width:3;fill:none;stroke-linecap:round}
+.trk.cond{stroke-dasharray:7 6}
+.guide{stroke:var(--acc);stroke-width:1.4;stroke-dasharray:4 5;fill:none;opacity:.7}
+.lnk{stroke:var(--acc);stroke-width:1.6;fill:none;opacity:.75}
+.bub rect{fill:var(--ink)}.bub text{fill:var(--bg)!important}
+.pk rect{fill:var(--acc)}.pk text{fill:#fff!important}
+.ghost{opacity:.25}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>איך סוכן המחקר עובד</h1>
+  <p>מהאתחול ועד __end__, כולל אישור, דחייה וכל התרחישים. הקוד שבחלונית הוא הקוד האמיתי מהמאגר.</p>
+</header>
+<nav class="chaps" id="chaps" aria-label="פרקים"></nav>
+<main class="grid">
+  <section class="player" aria-label="נגן">
+    <div class="stagewrap"><svg id="stage" viewBox="0 0 1000 640" role="img" aria-labelledby="cap"></svg></div>
+    <div class="cap"><span id="capch"></span><p id="cap" aria-live="polite"></p></div>
+    <div class="ctl" dir="ltr">
+      <button id="prev" aria-label="צעד קודם" title="צעד קודם (←)"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button id="pp" aria-label="נגן / השהה" title="נגן / השהה (רווח)"><svg viewBox="0 0 24 24"><path id="ppi" d="M7 4l13 8-13 8z"/></svg></button>
+      <button id="next" aria-label="צעד הבא" title="צעד הבא (→)"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      <div id="scrub" role="slider" tabindex="0" aria-label="ציר זמן" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="rail"></div><div id="fill"></div><div id="marks"></div><div id="knob"></div></div>
+      <span id="time">0:00</span>
+      <select id="spd" aria-label="מהירות"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+    </div>
+    <p class="hint">רווח: נגן/השהה · חיצים: צעד קדימה/אחורה · Shift+חץ: פריים אחד בתוך הצעד. המקורות ושאלת המשתמש הם נתוני דוגמה; ההודעות, הצמתים ומספרי ה-checkpoints נלקחו מהרצה אמיתית של הגרף (עם מודל ו-Tavily מדומים).</p>
+  </section>
+  <aside class="side">
+    <section class="panel code" aria-label="קוד">
+      <h2><span id="cpath"></span><span id="crange" class="m"></span></h2>
+      <div id="stack"></div>
+      <pre id="cbody"></pre>
+    </section>
+    <section class="panel" aria-label="איפה הכול נשמר">
+      <h2>איפה הכול נשמר עכשיו <span>מתעדכן בכל צעד</span></h2>
+      <div id="insp"></div>
+    </section>
+  </aside>
+</main>
+<p class="foot" id="foot"></p>
+<script>
+{
+const D=/*__DATA__*/null;
+const F=D.files;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+const C={entry:'var(--entry)',ui:'var(--ui)',svc:'var(--svc)',agent:'var(--agent)',tools:'var(--tools)',cfg:'var(--cfg)',acc:'var(--acc)',ok:'var(--ok)',bad:'var(--bad)',mut:'var(--mut)'};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- sample data (books) ---------- */
+const BK={
+ B1:['Solid-state battery roadmap 2026','energy-review.example/roadmap','#ff4a1c'],
+ B2:['Automakers bet on solid-state','auto-weekly.example/ss','#ff4a1c'],
+ B3:['Forum: is solid-state hype?','forum.example/t/ss','#ff4a1c'],
+ P1:['Sulfide electrolytes at scale','journal-a.example/sulfide','#0e8a8a'],
+ P2:['Li-metal anode cycling study','journal-b.example/li-metal','#0e8a8a'],
+ P3:['Interface stability: a review','journal-c.example/review','#0e8a8a'],
+ Q1:['Error-corrected qubits 2026','quantum-news.example/qec','#3b6fd8'],
+ Q2:['Photonic QPU benchmarks','lab.example/photonic','#3b6fd8'],
+ Q3:['Quantum advantage claims','review.example/qa','#3b6fd8']};
+const MSG={H:['Human','var(--entry)'],As:['AI → search','var(--agent)'],Aa:['AI → approve','var(--agent)'],Af:['AI · summary','var(--agent)'],
+ Ts:['Tool·search','var(--tools)'],Tx:['Tool·search (error)','var(--bad)'],Tr:['Tool·approve (rejected)','var(--bad)'],Te:['Tool·approve (edited)','var(--ok)'],S:['System','var(--cfg)']};
+const mcode=m=>m.split(':')[0];
+
+/* ---------- svg helpers ---------- */
+let A={};
+const reg=(id,x,y,w,h)=>{A[id]={x,y,w,h}};
+const HE={test:t=>{const m=String(t).match(/[A-Za-z\u0590-\u05ff]/);return!!m&&/[\u0590-\u05ff]/.test(m[0])}};
+const tx=(x,y,s,cl='',a='middle',fs=12,ex='')=>{const h=HE.test(s);if(h)a=a==='start'?'end':a==='end'?'start':a;return `<text x="${x}" y="${y}" class="${cl}" text-anchor="${a}" font-size="${fs}" direction="${h?'rtl':'ltr'}" ${ex}>${esc(s)}</text>`};
+const rr=(x,y,w,h,r,st)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" style="${st}"/>`;
+const cut=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+function face(x,y,s=1){return `<circle cx="${x-3.2*s}" cy="${y}" r="${1.5*s}" fill="#120d0b"/><circle cx="${x+3.2*s}" cy="${y}" r="${1.5*s}" fill="#120d0b"/><path d="M${x-3*s} ${y+4*s} q${3*s} ${2.6*s} ${6*s} 0" stroke="#120d0b" stroke-width="1.2" fill="none"/>`}
+function fig(x,y,col,prop,s=1){
+ const hy=y-40*s;let p='';
+ const hx=x+13*s,hyy=y-24*s;
+ if(prop==='mega')p=`<path d="M${hx} ${hyy} l${16*s} ${-9*s} v${20*s} z" fill="${col}" stroke="var(--ink)" stroke-width=".8"/>`;
+ if(prop==='baton')p=`<path d="M${hx} ${hyy} l${15*s} ${-15*s}" stroke="var(--ink)" stroke-width="2"/>`;
+ if(prop==='phone')p=`<rect x="${hx}" y="${hyy-8*s}" width="${8*s}" height="${13*s}" rx="2" fill="var(--ink)"/>`;
+ if(prop==='cam')p=`<rect x="${hx}" y="${hyy-8*s}" width="${16*s}" height="${11*s}" rx="2" fill="var(--ink)"/><circle cx="${hx+8*s}" cy="${hyy-2.5*s}" r="${3.4*s}" fill="var(--card)"/>`;
+ if(prop==='book')p=`<rect x="${hx}" y="${hyy-9*s}" width="${11*s}" height="${14*s}" fill="${col}" stroke="var(--ink)" stroke-width=".8"/>`;
+ if(prop==='pen')p=`<path d="M${hx} ${hyy} l${10*s} ${-10*s}" stroke="var(--ink)" stroke-width="2"/>`;
+ return `<path d="M${x-13*s} ${y} L${x-10*s} ${y-27*s} Q${x} ${y-33*s} ${x+10*s} ${y-27*s} L${x+13*s} ${y} Z" fill="${col}"/>`+
+  `<circle cx="${x}" cy="${hy}" r="${10*s}" fill="#f1c7a8"/>${face(x,hy,s*.9)}${p}`;
+}
+function chip(id,x,y,w,h,col,t1,t2='',fs=12){reg(id,x,y,w,h);
+ return `<g id="a-${id}" class="ac" style="--c:${col}"><rect class="bx" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/>`+
+ (t2?tx(x+w/2,y+h/2-3,t1,'m b','middle',fs)+tx(x+w/2,y+h/2+12,t2,'mut','middle',11):tx(x+w/2,y+h/2+4,t1,'m b','middle',fs))+`</g>`}
+function person(id,x,y,w,h,col,prop,t1,t2){reg(id,x,y,w,h);
+ return `<g id="a-${id}" class="ac" style="--c:${col}"><rect class="bx" x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/>`+
+ fig(x+24,y+h-6,col,prop,.82)+tx(x+44,y+h/2-2,t1,'m b','start',12)+(t2?tx(x+44,y+h/2+13,t2,'mut','start',11):'')+`</g>`}
+function bubble(x,y,text,dir='up',fs=11){
+ const L=String(text).split('\n');const w=Math.max(...L.map(l=>l.length))*fs*.6+16,h=L.length*(fs+4)+10;
+ let bx=clamp(x-w/2,4,996-w),by=dir==='up'?y-h-8:y+8;
+ if(by<2){by=y+8;dir='down'}
+ if(by+h>638){by=638-h}
+ const tip=dir==='up'?`M${x-6} ${by+h} L${x} ${by+h+7} L${x+6} ${by+h}Z`:`M${x-6} ${by} L${x} ${by-7} L${x+6} ${by}Z`;
+ return `<g class="bub"><rect x="${bx}" y="${by}" width="${w}" height="${h}" rx="7"/><path d="${tip}" fill="var(--ink)"/>`+
+  L.map((l,i)=>`<text x="${bx+w/2}" y="${by+fs+5+i*(fs+4)}" text-anchor="middle" font-size="${fs}" class="m" direction="${HE.test(l)?'rtl':'ltr'}">${esc(l)}</text>`).join('')+`</g>`}
+function pill(x,y,label,col='var(--acc)'){const w=label.length*6.3+14;x=clamp(x,w/2+2,998-w/2);
+ return `<g class="pk"><rect x="${x-w/2}" y="${y-10}" width="${w}" height="20" rx="10" style="fill:${col}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10.5" class="m" direction="${HE.test(label)?'rtl':'ltr'}">${esc(label)}</text></g>`}
+const ctr=id=>{const a=A[id];return a?[a.x+a.w/2,a.y+a.h/2]:[500,320]};
+function stop(x,y,s=1){let p='';for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;p+=(i?'L':'M')+(x+Math.cos(a)*17*s).toFixed(1)+' '+(y+Math.sin(a)*17*s).toFixed(1)}
+ return `<path d="${p}Z" fill="var(--bad)" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+3.5*s}" text-anchor="middle" font-size="${9.5*s}" class="w b">STOP</text>`}
+function books(x,y,ids,ghost){return ids.map((b,i)=>{const k=BK[b]||['?','','#999'];const bx=x+i*40;
+ return `<g ${ghost?'class="ghost"':''}><rect x="${bx}" y="${y}" width="32" height="38" rx="3" fill="${k[2]}"/><rect x="${bx+4}" y="${y+5}" width="24" height="3" fill="#fff" opacity=".6"/>${tx(bx+16,y+28,b,'w m b','middle',11)}</g>`}).join('')}
+
+/* ---------- WORLD scene ---------- */
+const ST={n_start:[960,380,16,'__start__'],n_model:[820,380,26,'model'],n_guard:[640,380,28,'after_model'],n_tools:[640,458,21,'tools'],n_end:[430,380,16,'__end__']};
+const EDGE={'n_guard>n_model':[730,318]};
+function ptOn(a,b,t){const A1=ST[a],B1=ST[b];const cp=EDGE[a+'>'+b];
+ if(cp){const u=1-t;return[u*u*A1[0]+2*u*t*cp[0]+t*t*B1[0],u*u*A1[1]+2*u*t*cp[1]+t*t*B1[1]]}
+ return[A1[0]+(B1[0]-A1[0])*t,A1[1]+(B1[1]-A1[1])*t]}
+function world(){
+ A={};let g='';
+ const bands=[['Entry · כניסה','entry',4,82],['UI · Streamlit','ui',86,228],['Services · פקידים','svc',232,310],['Agent · LangGraph','agent',314,488],['Tools · ידיים','tools',492,568],['Config / Utils','cfg',572,638]];
+ for(const[b,c,y0,y1]of bands)g+=`<rect class="band" x="308" y="${y0}" width="688" height="${y1-y0}" rx="8" style="fill:${C[c]}"/>`+tx(316,y0+13,b,'b','start',11,`style="fill:${C[c]}"`);
+ // entry
+ reg('user',904,10,90,70);g+=`<g id="a-user" class="ac" style="--c:var(--entry)"><rect class="bx" x="904" y="10" width="90" height="70" rx="10"/>${fig(926,74,'var(--entry)','',.82)}<rect x="944" y="26" width="42" height="30" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4"/><path d="M958 62h14" stroke="var(--ink)" stroke-width="2"/>${tx(965,46,'tab','m','middle',10)}${tx(949,22,'משתמש','b','middle',11)}</g>`;
+ g+=person('st',770,10,128,70,'var(--entry)','mega','Streamlit','מנהל הבמה');
+ g+=`<g id="rerunI"></g>`;
+ g+=person('app',636,10,128,70,'var(--entry)','baton','app.py','המנצח');
+ g+=chip('main',516,28,112,40,'var(--entry)','main.py');
+ g+=chip('docker',356,28,152,40,'var(--entry)','Dockerfile','container');
+ // ui
+ g+=`<g id="a-ui_sidebar" class="ac" style="--c:var(--ui)"><rect class="bx" x="872" y="104" width="122" height="58" rx="8"/>${tx(933,120,'sidebar.py','m b','middle',11)}<g id="sideD"></g></g>`;reg('ui_sidebar',872,104,122,58);
+ g+=`<g id="a-ui_header" class="ac" style="--c:var(--ui)"><rect class="bx" x="872" y="166" width="122" height="58" rx="8"/>${tx(933,182,'header.py','m b','middle',11)}<g id="headD"></g></g>`;reg('ui_header',872,166,122,58);
+ g+=`<g id="a-ui_chat" class="ac" style="--c:var(--ui)"><rect class="bx" x="676" y="104" width="190" height="120" rx="8"/>${tx(771,118,'chat.py · הצ׳אט','m b','middle',11)}<g id="chatD"></g></g>`;reg('ui_chat',676,104,190,120);
+ g+=`<g id="a-ui_hitl" class="ac" style="--c:var(--ui)"><rect class="bx" x="318" y="104" width="352" height="120" rx="8"/>${tx(494,118,'hitl_panel.py · לוח בדיקה','m b','middle',11)}<g id="boardD"></g></g>`;reg('ui_hitl',318,104,352,120);
+ // services
+ g+=person('svc_state',850,247,144,60,'var(--svc)','pen','state_service','פקידת הלוקר');
+ g+=person('svc_chat',694,247,150,60,'var(--svc)','phone','chat_service','הטלפון לסוכן');
+ g+=person('svc_appr',506,247,182,60,'var(--svc)','pen','approval_service','פקיד ההחלטות');
+ g+=person('svc_src',318,247,182,60,'var(--svc)','book','source_service','מנהל המדפים');
+ // agent: tracks
+ g+=`<g id="graphG">`;
+ const ln=(a,b,cl='')=>`<path class="trk ${cl}" d="M${ST[a][0]} ${ST[a][1]} ${EDGE[a+'>'+b]?'Q'+EDGE[a+'>'+b].join(' ')+' ':'L'}${ST[b][0]} ${ST[b][1]}"/>`;
+ g+=ln('n_start','n_model')+ln('n_model','n_guard')+ln('n_guard','n_tools','cond')+ln('n_tools','n_model','cond')+ln('n_guard','n_end','cond')+ln('n_guard','n_model','cond');
+ g+=tx(730,342,'reject → model','m mut','middle',10)+tx(520,372,'אין tool_calls → end','mut','middle',10)+tx(742,440,'תוצאה → model','mut','middle',10);
+ for(const[id,[x,y,r,l]]of Object.entries(ST)){reg(id,x-r-4,y-r-4,2*r+8,2*r+8);
+  const col=id==='n_guard'?'var(--agent)':id==='n_tools'?'var(--tools)':'var(--agent)';
+  let inner=id==='n_guard'?`<path d="M${x} ${y-21} l17 6 v10 q0 14 -17 22 q-17 -8 -17 -22 v-10z" fill="var(--agent)"/><rect x="${x-12}" y="${y-27}" width="24" height="7" rx="2" fill="var(--ink)"/>${face(x,y-6,.9)}`:'';
+  g+=`<g id="a-${id}" class="ac" style="--c:${col}"><circle class="bx" cx="${x}" cy="${y}" r="${r}"/>${inner}${id!=='n_guard'?tx(x,y+4,l==='model'?'model':'' ,'m b','middle',11):''}${id==='n_guard'?tx(x-34,y+32,'HITL guard','m b','end',10.5)+tx(x-34,y+45,'after_model','m','end',10.5):tx(x,y+r+14,l==='model'?'':l,'m','middle',10.5)}</g>`}
+ g+=`</g>`;
+ // brain
+ reg('brain',858,414,134,70);
+ g+=`<g id="a-brain" class="ac" style="--c:var(--agent)"><rect class="bx" x="858" y="414" width="134" height="70" rx="10"/><path d="M880 466c-12 0-14-16-6-20c-6-10 6-20 14-14c4-8 18-8 20 2c10-2 14 10 8 16c6 8-2 18-10 16c-4 6-18 8-26 0z" fill="#f3a6c8" stroke="var(--agent)" stroke-width="1.4"/>${face(894,450,.9)}${tx(958,440,'ChatGroq','m b','middle',12)}${tx(958,456,'Llama · המוח','mut','middle',11)}${tx(958,472,'מדבר בלבד','mut','middle',10)}</g>`;
+ // tools
+ const hand=(id,x,t1,t2)=>{reg(id,x,506,140,58);return `<g id="a-${id}" class="ac" style="--c:var(--tools)"><rect class="bx" x="${x}" y="506" width="140" height="58" rx="10"/><g transform="translate(${x+10} 514)"><rect x="0" y="14" width="26" height="24" rx="8" fill="var(--tools)"/>${[0,7,14,21].map(f=>`<rect x="${f}" y="2" width="6" height="18" rx="3" fill="var(--tools)"/>`).join('')}</g>${tx(x+88,530,t1,'m b','middle',12)}${tx(x+88,547,t2,'mut','middle',10.5)}</g>`};
+ g+=hand('t_approve',420,'@tool approve','approve_tool.py')+hand('t_search',566,'@tool search','search_tool.py');
+ g+=person('tavily',716,506,170,58,'var(--tools)','book','Tavily','הספרנית (API)');
+ // config
+ g+=chip('logger',500,590,118,42,'var(--cfg)','logger.py');
+ g+=chip('cfg_settings',630,590,168,42,'var(--cfg)','settings.py','os.getenv → st.secrets');
+ reg('env',810,580,184,52);
+ g+=`<g id="a-env" class="ac" style="--c:var(--cfg)"><rect class="bx" x="810" y="580" width="184" height="52" rx="8"/><rect x="820" y="588" width="38" height="36" rx="4" fill="var(--cfg)"/><circle cx="839" cy="606" r="9" fill="none" stroke="#fff" stroke-width="2"/><path d="M839 606l5-4" stroke="#fff" stroke-width="2"/>${tx(926,602,'.env · הכספת','m b','middle',12)}${tx(926,619,'secrets.toml בענן','mut','middle',10.5)}</g>`;
+ // left column storage
+ reg('locker',8,8,294,226);g+=`<g id="a-locker" class="ac" style="--c:var(--svc)"><rect class="bx" x="8" y="8" width="294" height="226" rx="10"/>${tx(155,26,'st.session_state · הלוקר','m b','middle',12)}<g id="lockD"></g></g>`;
+ reg('shelf_s',8,240,294,70);g+=`<g id="a-shelf_s" class="ac" style="--c:var(--svc)"><rect class="bx" x="8" y="240" width="294" height="70" rx="10"/>${tx(16,256,'מדף סשן · gathered_sources','b','start',11)}<rect x="16" y="300" width="278" height="4" fill="var(--mut)"/><g id="shelfSD"></g></g>`;
+ reg('shelf_g',8,314,294,74);g+=`<g id="a-shelf_g" class="ac" style="--c:var(--bad)"><rect class="bx" x="8" y="314" width="294" height="74" rx="10"/>${tx(16,330,'מדף גלובלי · _FALLBACK_SOURCES','b','start',11)}${tx(296,330,'משותף לכולם!','b','end',10,'style="fill:var(--bad)"')}<rect x="16" y="378" width="278" height="4" fill="var(--mut)"/><g id="shelfGD"></g></g>`;
+ reg('cab',8,394,294,242);g+=`<g id="a-cab" class="ac" style="--c:var(--agent)"><rect class="bx" x="8" y="394" width="294" height="242" rx="10"/>${tx(16,412,'checkpointer · MemorySaver','m b','start',12)}${tx(16,428,'מחברת ב-RAM, מגירה לכל thread_id','mut','start',11)}${fig(272,630,'var(--agent)','cam',.8)}<g id="cabD"></g></g>`;
+ return g+`<g id="fxD"></g><g id="fx"></g>`;
+}
+function worldDyn(s){
+ const ss=s.ss;let L='';
+ const rows=[['agent',ss?ss.agent:''],['thread_id',ss&&ss.thread_id?ss.thread_id.slice(0,8)+'…':''],['config',ss&&ss.thread_id?'{configurable:{thread_id}}':''],['pending_sources',ss&&ss.pending?'['+ss.pending.join(', ')+']':''],['research_runs',ss&&ss.runs!=null?String(ss.runs):''],['src_cb_*',ss&&ss.cb?ss.cb.map((v,i)=>i+':'+(v?'✓':'✗')).join(' '):''],['gathered_sources',ss&&ss.gathered?(Array.isArray(ss.gathered)?'['+ss.gathered.join(', ')+']':ss.gathered):''],['feedback_val',ss&&ss.feedback?cut('"'+ss.feedback+'"',22):'']];
+ rows.forEach(([k,v],i)=>{const y=36+i*24.5;L+=`<rect x="16" y="${y}" width="278" height="21" rx="4" fill="var(--soft)" stroke="var(--line)"/><circle cx="26" cy="${y+10.5}" r="2.4" fill="var(--mut)"/>${tx(34,y+15,k,'m','start',10.5)}${tx(288,y+15,v||'—','m b','end',10.5,v?'':'style="opacity:.35"')}`});
+ if(!ss)L+=`<rect x="16" y="34" width="278" height="196" rx="6" fill="var(--card)" opacity=".85"/>`+tx(155,140,s.dead?'השרת הופעל מחדש: הלוקר נמחק':'אין סשן עדיין','b','middle',13);
+ $('#lockD').innerHTML=L;
+ $('#shelfSD').innerHTML=Array.isArray(ss&&ss.gathered)?books(22,262,ss.gathered):ss&&ss.gathered==='?'?books(22,262,s.fb,true)+tx(290,292,'אם נגיש מה-thread','mut','end',10):'';
+ $('#shelfGD').innerHTML=books(22,338,s.fb);
+ // cabinet
+ let cb='';const th=Object.keys(s.ck);
+ if(!s.ckOn)cb=tx(155,520,s.dead?'נמחק':'עוד לא נוצר','mut','middle',12);
+ th.slice(-2).forEach((t,i)=>{const d=s.ck[t];const y=440+i*92;const cur=t===s.cur;
+  cb+=`<rect x="18" y="${y}" width="230" height="84" rx="6" fill="var(--soft)" stroke="${cur?'var(--agent)':'var(--line)'}" stroke-width="${cur?2:1}"/><rect x="108" y="${y+4}" width="50" height="6" rx="3" fill="var(--mut)"/>`+
+  tx(26,y+26,'thread '+t,'m b','start',11)+tx(242,y+26,d.n+' צילומים','b','end',11)+
+  tx(26,y+44,'next = '+(d.next?'('+(d.next==='after_model'?'…after_model':d.next)+',)':'()'),'m','start',10.5)+
+  d.m.slice(-9).map((m,j)=>`<rect x="${26+j*24}" y="${y+54}" width="20" height="20" rx="4" fill="${MSG[mcode(m)][1]}"/>${tx(36+j*24,y+68,mcode(m),'w m b','middle',8.5)}`).join('')});
+ $('#cabD').innerHTML=cb;
+ // sidebar/header
+ $('#sideD').innerHTML=ss&&ss.thread_id?tx(933,138,'Thread: '+ss.thread_id.slice(0,8)+'…','m','middle',10)+tx(933,153,s.env.GROQ_API_KEY?'Groq: Configured':'Groq: Missing','m','middle',10,s.env.GROQ_API_KEY?'':'style="fill:var(--bad)"'):'';
+ const p=s.ui.pill;$('#headD').innerHTML=p?`<rect x="884" y="192" width="98" height="22" rx="11" fill="${p==='Awaiting Approval'?'var(--bad)':'var(--ok)'}"/>${tx(933,207,p,'w b','middle',p.length>14?8.5:10)}`:'';
+ // chat window
+ let ch='';const msgs=s.ck[s.cur]?s.ck[s.cur].m:[];
+ if(s.ui.err){ch=`<rect x="684" y="126" width="174" height="90" rx="6" fill="color-mix(in srgb,var(--bad) 18%,var(--card))" stroke="var(--bad)"/>`+tx(771,146,'API Keys Missing or','m b','middle',10)+tx(771,160,'Configuration Failed!','m b','middle',10)+tx(771,180,'.env: GROQ_API_KEY=…','m','middle',9.5)+tx(771,204,'st.stop()','m b','middle',11,'style="fill:var(--bad)"')}
+ else if(!msgs.length&&ss){ch=tx(771,150,'Welcome! Ready to conduct','m mut','middle',9.5)+tx(771,163,'extensive web research?','m mut','middle',9.5)}
+ else{const lines=msgs.map(m=>{const[c,v]=m.split(':');return c==='H'?['user',v]:c==='As'?['info','search: '+v]:c==='Aa'?['warn','Proposed Sources for Verification']:c==='Ts'||c==='Tx'?['exp','▸ View Search Tool Results']:c==='Tr'||c==='Te'?['exp','▸ Approved Sources & Summary Context']:['bot','Summary: solid-state batteries…']}).slice(-5);
+  lines.forEach(([k,v],i)=>{const y=126+i*16;const col={user:'var(--entry)',info:'var(--ui)',warn:'var(--tools)',exp:'var(--line)',bot:'var(--agent)'}[k];
+   ch+=`<rect x="684" y="${y}" width="174" height="14" rx="4" fill="${col}" opacity="${k==='exp'?1:.2}"/>${tx(690,y+10.5,cut(v,30),'m','start',8.8)}`})}
+ if(s.ui.warn)ch+=`<rect x="684" y="190" width="174" height="14" rx="4" fill="var(--tools)" opacity=".35"/>`+tx(690,200.5,cut(s.ui.warn,30),'m','start',8.8);
+ if(s.ui.input&&!s.ui.err)ch+=`<rect x="684" y="206" width="174" height="14" rx="7" fill="var(--card)" stroke="var(--ui)"/>`+tx(692,216.5,'Enter a research topic…','m mut','start',8.8);
+ $('#chatD').innerHTML=ch;
+ // board
+ let bd='';
+ if(s.ui.board){const pend=(ss&&ss.pending)||[];
+  bd+=tx(494,134,'Gathered Sources Verification','m b','middle',10.5);
+  if(!pend.length)bd+=`<rect x="330" y="142" width="328" height="44" rx="6" fill="none" stroke="var(--bad)" stroke-dasharray="4 4"/>`+tx(494,169,s.ui.stuck?'(ריק: אין מקורות להציג)':'…','b','middle',11,'style="fill:var(--bad)"');
+  pend.forEach((b,i)=>{const x=330+i*110,k=BK[b];const on=ss.cb?ss.cb[i]:1;
+   bd+=`<rect x="${x}" y="142" width="104" height="46" rx="6" fill="var(--soft)" stroke="${k[2]}"/><rect x="${x+6}" y="148" width="12" height="12" rx="2" fill="${on?'var(--ui)':'var(--card)'}" stroke="var(--ui)"/>${on?`<path d="M${x+8} ${154}l3 3 5-6" stroke="#fff" stroke-width="2" fill="none"/>`:''}${tx(x+24,158,b+' · src_cb_'+i,'m b','start',9)}${tx(x+6,172,cut(k[0],19),'m','start',8.5)}${tx(x+6,183,cut(k[1],19),'m mut','start',8)}`});
+  bd+=`<rect x="330" y="194" width="160" height="22" rx="6" fill="var(--ui)"/>${tx(410,209,'Approve & Summarize','m w b','middle',10)}<rect x="498" y="194" width="160" height="22" rx="6" fill="var(--card)" stroke="var(--ui)"/>${tx(578,209,'Reject & Re-Search','m b','middle',10)}`;
+  if(s.ui.spin)bd+=`<rect x="324" y="124" width="340" height="96" rx="6" fill="var(--card)" opacity=".9"/><circle cx="350" cy="172" r="9" fill="none" stroke="var(--ui)" stroke-width="3" stroke-dasharray="40 20"/>`+tx(366,176,cut(s.ui.spin,44),'m','start',10);
+ }else bd=tx(494,170,s.ui.err?'':'(מוצג רק כשהגרף עצור)','mut','middle',11);
+ $('#boardD').innerHTML=bd;
+ // graph built?
+ $('#graphG').style.opacity=s.built?1:.18;['brain','t_search','t_approve'].forEach(i=>$('#a-'+i).classList.toggle('ghost',!s.built));
+}
+function worldFx(b,t,s){
+ let f='';
+ // suitcase
+ const th=s.ck[s.cur];
+ if(s.built&&th&&th.m.length){let p;
+  if(b.tr&&b.tr.length>1){const segs=b.tr.length-1;const tt=ease(clamp((t-.05)/.75,0,1))*segs;const i=Math.min(segs-1,Math.floor(tt));p=ptOn(b.tr[i],b.tr[i+1],tt-i)}
+  else{const st=ST[s.at||'n_start'];p=[st[0],st[1]]}
+  const x=p[0],y=p[1]-34;
+  f+=`<g><rect x="${x-19}" y="${y-13}" width="38" height="26" rx="5" fill="#8a5a3c" stroke="var(--ink)" stroke-width="1.2"/><path d="M${x-7} ${y-13}v-5h14v5" fill="none" stroke="var(--ink)" stroke-width="2"/>${tx(x,y+5,th.m.length+' msg','w m b','middle',10)}</g>`}
+ // stop sign
+ if(s.built&&th&&th.next==='after_model'&&(!b.tr||t>.8)){const sc=b.stop?clamp((t-.3)*3,0.01,1):1;const g=ST.n_guard;f+=`<g transform="translate(${g[0]+40} ${g[1]-30}) scale(${sc})">${stop(0,0)}</g>`}
+ // snapshot flash
+ if(b.snap&&t>.6){const st=ST[s.at||'n_start'];const k=clamp((t-.6)/.4,0,1);
+  f+=`<circle cx="${st[0]}" cy="${st[1]}" r="${20+k*40}" fill="#fff" opacity="${(1-k)*.8}" stroke="var(--acc)"/>`;
+  const q=ease(k);const cx=st[0]+(150-st[0])*q,cy=st[1]+(520-st[1])*q;f+=pill(cx,cy,'checkpoint','var(--agent)')}
+ // rerun sweep
+ if(has(b,'rerun')){const k=clamp(t/.7,0,1);const y=4+k*222;f+=`<rect x="308" y="${y}" width="688" height="10" fill="var(--entry)" opacity="${.45*(1-k*.6)}"/>`;
+  f+=`<g transform="rotate(${k*360} 884 22)"><circle cx="884" cy="22" r="9" fill="none" stroke="var(--entry)" stroke-width="3" stroke-dasharray="44 12"/></g>`+bubbleTag(884,8,'rerun')}
+ if(has(b,'docker'))f+=`<rect x="306" y="2" width="692" height="636" rx="12" fill="none" stroke="var(--ui)" stroke-width="3" stroke-dasharray="10 6"/>`+pill(650,632,'docker run -p 8501:8501 --env-file .env  ·  python:3.12-slim · appuser','var(--ui)');
+ if(has(b,'user2')||s.user2)f+=`<g>${fig(410,76,'var(--ui)','',.82)}<rect x="424" y="26" width="40" height="28" rx="3" fill="var(--card)" stroke="var(--ui)" stroke-width="1.4"/>${tx(470,70,'משתמש ב׳','b','start',11,'style="fill:var(--ui)"')}</g>`;
+ if(has(b,'wipe')){f+=`<rect x="0" y="0" width="1000" height="640" fill="var(--bg)" opacity="${Math.max(0,.85-t)}"/>`}
+ if(has(b,'bug'))f+=pill(500,96,'לפני 7e42cec: resume ואז clear','var(--bad)');
+ if(has(b,'rewind'))f+=pill(640,322,'↺ חזרה לאותה עצירה','var(--agent)');
+ if(has(b,'bypass')&&t>.4)f+=`<path d="M600 345 L680 415 M680 345 L600 415" stroke="var(--bad)" stroke-width="5" opacity=".8"/>`+pill(640,300,'HITL לא הופעל','var(--bad)');
+ if(b.boom&&t>.2){const[x,y]=ctr(b.boom);const k=clamp((t-.2)/.5,0,1);let p='';for(let i=0;i<10;i++){const a=i*Math.PI/5,r=(i%2?14:30)*(.5+k*.6);p+=(i?'L':'M')+(x+Math.cos(a)*r).toFixed(1)+' '+(y+Math.sin(a)*r).toFixed(1)}f+=`<path d="${p}Z" fill="var(--bad)" opacity="${.85-k*.4}"/>`}
+ return f;
+}
+const bubbleTag=(x,y,l)=>'';
+
+/* ---------- MAP scene ---------- */
+const LAY=[['Entry','entry',['main.py','app.py','Dockerfile']],['UI','ui',['ui/sidebar.py','ui/header.py','ui/chat.py','ui/hitl_panel.py','ui/styles.py']],['Services','svc',['services/state_service.py','services/chat_service.py','services/approval_service.py','services/source_service.py']],['Agent','agent',['agents/info_agent.py','middleware/hitl.py']],['Tools','tools',['tools/search_tool.py','tools/approve_tool.py']],['Config / Utils','cfg',['config/settings.py','utils/logger.py','.env.example']]];
+const LIBS=[['langchain','LangChain','langchain 1.4 · create_agent'],['langgraph','LangGraph','runtime · checkpointer'],['groq','Groq','ChatGroq · Llama'],['tavily','Tavily','TavilyClient'],['streamlit','Streamlit','UI · session_state'],['cache','מטמון מקורות','source_service'],['dotenv','python-dotenv','.env → os.environ'],['pytest','pytest + mock','22 טסטים, בלי מפתחות'],['docker','Docker','python:3.12-slim'],['ci','GitHub Actions','רובוט הבדיקות']];
+const layerOf=p=>{for(const[,c,fs]of LAY)if(fs.includes(p))return c;if(p.startsWith('tests/'))return'mut';if(p.startsWith('.github'))return'mut';return null};
+function map(){A={};let g='';
+ LAY.forEach(([n,c,fs],i)=>{const y=14+i*104;g+=`<rect x="318" y="${y}" width="364" height="94" rx="10" style="fill:${C[c]}" opacity=".1"/>`+tx(674,y+18,n,'b','end',13,`style="fill:${C[c]}"`);
+  let x=328,row=0;fs.forEach(p=>{const nm=p.split('/').pop();const w=nm.length*7+18;if(x+w>672){x=328;row++}
+   g+=chip('c:'+p,x,y+28+row*32,w,26,C[c],nm,'',11);x+=w+6});
+  if(i<5)g+=`<path d="M500 ${y+94}v10" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#ar)"/>`});
+ g+=tx(500,633,'↓ כל שכבה קוראת רק לשכבות שמתחתיה','mut','middle',11);
+ LIBS.forEach(([id,n,sub],i)=>{const y=14+i*62;g+=chip('l:'+id,8,y,290,54,id==='cache'?'var(--bad)':'var(--ink)',n,sub,13)});
+ g+=tx(992,22,'עץ הקבצים','b','end',13);
+ D.tree.forEach((p,i)=>{const y=40+i*14.6;const d=p.split('/').length-1;const c=layerOf(p);reg('f:'+p,700,y-11,292,14);
+  g+=`<g id="a-f:${esc(p)}" class="ac" style="--c:${c&&c!=='mut'?C[c]:'var(--mut)'}"><rect class="bx" x="700" y="${y-11}" width="292" height="14" rx="3" style="stroke:none;fill:transparent"/><circle cx="${986-d*14}" cy="${y-4}" r="3.5" style="fill:${c&&c!=='mut'?C[c]:'var(--line)'}"/>${tx(978-d*14,y,p.split('/').pop(),'m','end',10.5,'direction="ltr" unicode-bidi="plaintext"')}</g>`});
+ return `<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>`+g+`<g id="fx"></g>`}
+function mapFx(b,t){let f='';
+ (b.ln||[]).forEach(([a,z],i)=>{const A1=A[a],Z=A[z];if(!A1||!Z)return;const x1=A1.x+A1.w,y1=A1.y+A1.h/2,x2=Z.x,y2=Z.y+Z.h/2;const k=ease(clamp(t*2.2-i*.12,0,1));
+  const mx=(x1+x2)/2;f+=`<path class="lnk" d="M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-k}"/>`});
+ return f}
+
+/* ---------- PRIMER scene ---------- */
+const PS={s:[80,200],m:[290,200],g:[520,200],t:[520,340],e:[760,200]};
+function primer(){A={};let g='';const P=PS;
+ const tr=(a,b,cl='',cp)=>`<path class="trk ${cl}" d="M${P[a][0]} ${P[a][1]} ${cp?'Q'+cp+' ':'L'}${P[b][0]} ${P[b][1]}" style="stroke-width:5"/>`;
+ reg('p:edge',80,180,700,40);reg('p:cond',480,180,300,180);
+ g+=`<g id="a-p:edge" class="ac" style="--c:var(--ink)">${tr('s','m')+tr('m','g')}</g><g id="a-p:cond" class="ac" style="--c:var(--ink)">${tr('g','t','cond')+tr('t','m','cond')+tr('g','e','cond')}</g>`;
+ g+=`<g id="a-p:node" class="ac" style="--c:var(--agent)">`;reg('p:node',40,150,760,230);
+ for(const[k,l]of[['s','__start__'],['m','model'],['g','after_model'],['t','tools'],['e','__end__']]){const[x,y]=P[k];g+=`<circle class="bx" cx="${x}" cy="${y}" r="${k==='s'||k==='e'?22:34}"/>${tx(x,y+5,l,'m b','middle',k==='s'||k==='e'?9:k==='g'?11:12)}`}
+ g+=`</g>`;
+ g+=tx(290,140,'node = תחנה = פונקציה (state) → עדכון','b','middle',14)+tx(650,268,'מסוט: לפי tool_calls','mut','middle',12);
+ reg('p:state',230,236,120,60);g+=`<g id="a-p:state" class="ac" style="--c:#8a5a3c"><rect class="bx" x="230" y="236" width="120" height="60" rx="8"/><rect x="252" y="246" width="76" height="40" rx="6" fill="#8a5a3c"/><path d="M276 246v-8h28v8" fill="none" stroke="var(--ink)" stroke-width="2.5"/>${tx(290,272,'messages','w m b','middle',11)}${tx(290,312,'state = מזוודה','b','middle',13)}</g>`;
+ reg('p:ck',40,400,420,226);g+=`<g id="a-p:ck" class="ac" style="--c:var(--agent)"><rect class="bx" x="40" y="400" width="420" height="226" rx="12"/>${fig(90,600,'var(--agent)','cam',1.3)}${tx(300,428,'checkpointer = צלם + ארון','b','middle',15)}${tx(300,450,'צילום (checkpoint) אחרי כל צעד','mut','middle',12)}</g>`;
+ reg('p:thread',170,462,280,150);g+=`<g id="a-p:thread" class="ac" style="--c:var(--agent)">`;
+ [['3f9c2a1e',15],['8b07d4c2',2]].forEach(([id,n],i)=>{const y=470+i*72;g+=`<rect class="bx" x="170" y="${y}" width="270" height="62" rx="6"/><rect x="280" y="${y+6}" width="50" height="6" rx="3" fill="var(--mut)"/>${tx(180,y+34,'thread_id = '+id,'m b','start',12)}${tx(430,y+52,n+' צילומים','mut','end',11)}`});
+ g+=`</g>`;
+ reg('p:stop',520,400,220,110);g+=`<g id="a-p:stop" class="ac" style="--c:var(--bad)"><rect class="bx" x="520" y="400" width="220" height="110" rx="12"/>${stop(570,455,1.5)}${tx(690,448,'interrupt()','m b','middle',13)}${tx(690,468,'עוצר ושומר','mut','middle',12)}</g>`;
+ reg('p:ticket',760,400,230,110);g+=`<g id="a-p:ticket" class="ac" style="--c:var(--ok)"><rect class="bx" x="760" y="400" width="230" height="110" rx="12"/><path d="M780 430h70v14a8 8 0 0 0 0 16v14h-70z" fill="var(--ok)"/>${tx(815,458,'resume','w m b','middle',11)}${tx(925,448,'Command(resume=…)','m b','middle',11.5)}${tx(925,468,'הכרטיס שממשיך','mut','middle',12)}</g>`;
+ reg('p:graph',40,40,920,80);g+=`<g id="a-p:graph" class="ac" style="--c:var(--agent)"><rect class="bx" x="40" y="30" width="920" height="70" rx="12"/>${tx(500,58,'create_agent(...) מחזיר CompiledStateGraph','m b','middle',14)}${tx(500,82,'LangChain בונה, LangGraph מריץ: invoke · get_state · checkpointer','mut','middle',12)}</g>`;
+ return g+`<g id="fx"></g>`}
+function primerFx(b,t){let f='';if(b.ptr){const k=ease(clamp(t*1.3,0,1));const[a,z]=b.ptr;const x=PS[a][0]+(PS[z][0]-PS[a][0])*k,y=PS[a][1]+(PS[z][1]-PS[a][1])*k-46;
+ f+=`<rect x="${x-22}" y="${y-15}" width="44" height="30" rx="5" fill="#8a5a3c" stroke="var(--ink)"/>${tx(x,y+5,'state','w m b','middle',10)}`}
+ if(b.pflash&&t>.5){const k=(t-.5)*2;f+=`<circle cx="110" cy="545" r="${10+k*60}" fill="#fff" opacity="${(1-k)*.9}" stroke="var(--acc)"/>`}
+ return f}
+
+/* ---------- STORE scene ---------- */
+const MXC=['rerun (קליק)','New Thread','רענון טאב','restart לשרת'];
+const MXR=[['st.session_state',['●','◐','✕','✕']],['MemorySaver (checkpoints)',['●','●','✕','✕']],['_FALLBACK_SOURCES',['●','✕','●','✕']],['.env → settings',['●','●','●','●']],['Groq / Tavily',['–','–','–','–']]];
+function store(){A={};let g='';
+ const box=(id,x,y,w,h,col,t1,t2)=>{reg(id,x,y,w,h);return `<g id="a-${id}" class="ac" style="--c:${col}"><rect class="bx" x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/>${tx(x+w-10,y+20,t1,'b','end',13)}${t2?tx(x+w-10,y+37,t2,'mut','end',11):''}`};
+ g+=box('m:browser',846,10,146,360,'var(--entry)','דפדפן','טאב = סשן');
+ [0,1].forEach(i=>{g+=`<rect x="860" y="${66+i*150}" width="118" height="120" rx="6" fill="var(--soft)" stroke="var(--line)"/>${fig(900,170+i*150,i?'var(--ui)':'var(--entry)','',.9)}${tx(920,86+i*150,i?'טאב ב׳':'טאב א׳','b','middle',12)}`});g+='</g>';
+ g+=box('m:proc',300,10,536,360,'var(--ink)','תהליך השרת (RAM)','streamlit run app.py');g+='</g>';
+ ['A','B'].forEach((s,i)=>{const y=52+i*156;g+=box('m:sess'+s,560,y,266,146,i?'var(--ui)':'var(--entry)','סשן '+(i?'ב׳':'א׳')+' · st.session_state','');
+  g+=`<rect x="572" y="${y+44}" width="244" height="92" rx="6" fill="var(--soft)" stroke="var(--line)"/>${tx(806,y+62,'agent = CompiledStateGraph','m','end',10.5)}<rect x="584" y="${y+72}" width="220" height="56" rx="6" fill="color-mix(in srgb,var(--agent) 15%,var(--card))" stroke="var(--agent)"/>${tx(794,y+92,'MemorySaver','m b','end',11)}${tx(794,y+108,'thread → checkpoints','m','end',10)}${tx(794,y+122,i?'8b07…':'3f9c… · 8b07…','m mut','end',9.5)}</g>`});
+ g+=box('m:glob',312,52,236,146,'var(--bad)','גלובלי למודול','משותף לכל הסשנים');g+=books(330,120,['B1','B2','B3'])+tx(330,180,'_FALLBACK_SOURCES','m b','start',11)+'</g>';
+ g+=box('m:set',312,208,236,150,'var(--cfg)','config.settings','נקרא פעם אחת ב-import');g+=tx(330,280,'GROQ_API_KEY = "gsk_…"','m','start',10.5)+tx(330,298,'TAVILY_API_KEY = "tvly-…"','m','start',10.5)+tx(330,316,'MAX_RESEARCH_RUNS…= 0','m','start',10.5)+'</g>';
+ g+=box('m:disk',8,10,282,170,'var(--cfg)','דיסק','');g+=`<rect x="24" y="60" width="70" height="64" rx="6" fill="var(--cfg)"/><circle cx="59" cy="92" r="14" fill="none" stroke="#fff" stroke-width="2.5"/>${tx(180,84,'.env (מקומי)','m','middle',11)}${tx(180,102,'st.secrets (בענן)','m','middle',11)}${tx(180,120,'קוד, Dockerfile','m','middle',11)}</g>`;
+ g+=box('m:ext',8,190,282,180,'var(--tools)','שירותים חיצוניים','לא זוכרים כלום בין קריאות');g+=tx(150,262,'Groq API','m b','middle',12)+tx(150,280,'מקבל את כל ההקשר בכל קריאה','mut','middle',11)+tx(150,316,'Tavily API','m b','middle',12)+tx(150,334,'מחזיר results','mut','middle',11)+'</g>';
+ // links
+ g+=`<path d="M560 120 C540 120 560 120 548 120" class="trk cond"/><path class="trk cond" d="M560 270 C520 250 560 160 548 160"/>`;
+ // matrix frame
+ reg('m:mx',8,388,984,246);g+=`<g id="a-m:mx" class="ac" style="--c:var(--ink)"><rect class="bx" x="8" y="388" width="984" height="246" rx="10"/>${tx(984,410,'מה שורד כל אירוע?','b','end',14)}`;
+ MXR.forEach(([r],i)=>{g+=tx(984,452+i*36,r,'m b','end',12)});MXC.forEach((c,j)=>{g+=tx(640-j*150,430,c,'b','middle',12)});g+='</g>';
+ return g+`<g id="mxD"></g><g id="fx"></g>`}
+function storeDyn(s,b){let m='';const n=b.mx||0;
+ MXR.forEach(([,v],i)=>MXC.forEach((c,j)=>{if(j>=n)return;const x=640-j*150,y=448+i*36;const sym=v[j];const col=sym==='●'?'var(--ok)':sym==='✕'?'var(--bad)':sym==='◐'?'var(--tools)':'var(--mut)';
+  m+=`<circle cx="${x}" cy="${y-4}" r="12" fill="${col}" opacity="${sym==='–'?.25:.9}"/>${tx(x,y+0.5,sym==='●'?'שורד':sym==='✕'?'נמחק':sym==='◐'?'חלקי':'אין',sym==='–'?'mut':'w b','middle',8.5)}`}));
+ $('#mxD').innerHTML=m}
+
+/* ---------- TRADE scene ---------- */
+function trade(){A={};reg('t:all',0,0,1000,640);return `<g id="fx"></g>`}
+function tradeFx(b,t){const T=b.tw;if(!T)return'';let f='';
+ const ang=-(T.tilt||7)*ease(clamp(t*1.6,0,1));
+ f+=tx(500,44,T.t,'b','middle',24)+tx(500,72,T.q||'','mut','middle',13);
+ f+=`<path d="M478 572 L500 196 L522 572 Z" fill="var(--line)"/><rect x="390" y="566" width="220" height="12" rx="4" fill="var(--line)"/>`;
+ f+=`<g transform="rotate(${ang} 500 196)"><rect x="90" y="190" width="820" height="12" rx="6" fill="var(--ink)"/><circle cx="500" cy="196" r="10" fill="var(--acc)"/>`;
+ const pan=(x,o,col,lab)=>{let p=`<g transform="rotate(${-ang} ${x} 202)"><path d="M${x} 202 L${x-160} 480 M${x} 202 L${x+160} 480" stroke="var(--mut)" stroke-width="1.5"/><path d="M${x-180} 480 h360 q-20 40 -180 40 q-160 0 -180 -40z" fill="${col}" opacity=".9"/>`;
+  const n=o.length;p+=tx(x,474-n*38-12,lab,'b','middle',17,`style="fill:${col}"`);
+  o.forEach((c,i)=>{const w=Math.min(340,c.length*8.2+28);const y=474-(n-i)*38;p+=`<rect x="${x-w/2}" y="${y}" width="${w}" height="32" rx="8" fill="var(--card)" stroke="${col}" stroke-width="1.8"/>${tx(x,y+21,c,'','middle',13.5)}`});
+  return p+`</g>`};
+ f+=pan(700,T.a,'var(--acc)',T.an)+pan(300,T.b,'var(--ui)',T.bn)+`</g>`;
+ if(T.cost)f+=`<rect x="120" y="590" width="760" height="40" rx="10" fill="color-mix(in srgb,var(--bad) 12%,var(--card))" stroke="var(--bad)"/>`+tx(500,615,'המחיר: '+T.cost,'b','middle',14);
+ return f}
+
+const SC={world:[world,worldDyn,worldFx],map:[map,null,mapFx],primer:[primer,null,primerFx],store:[store,storeDyn,null],trade:[trade,null,tradeFx]};
+const has=(b,k)=>(b.fx||[]).includes(k);
+
+/* ---------- beats ---------- */
+const CN=['1','2','3','4','5א','5ב','6','7','8'];
+const CH=['שחקנים ומפה','אתחול','המשתמש שואל','rerun ולוח הבדיקה','מסלול אישור','מסלול דחייה','תרחישים נוספים','איפה הכול נשמר','פשרות'];
+const ST0=()=>({env:{GROQ_API_KEY:'gsk_••••••',TAVILY_API_KEY:'tvly-••••••',GROQ_MODEL:'llama-3.3-70b-versatile',MAX_RESEARCH_RUNS_PER_SESSION:'0'},ss:null,ck:{},cur:'',fb:[],llm:[],ui:{pill:'',board:0},built:0,ckOn:0,at:'n_start'});
+const T1='3f9c2a1e',T2='8b07d4c2';
+const th=s=>s.ck[s.cur];
+const push=(s,...m)=>th(s).m.push(...m);
+const nx=(s,next,n)=>{th(s).next=next;th(s).n=n};
+const SK=['app.py'];
+const B=[
+/* ch1 */
+{ch:0,s:'map',c:'מפת הפרויקט: 6 שכבות, כל שכבה קוראת רק למטה',k:['app.py','import streamlit',7],st:['repo']},
+{c:'Entry: נקודות הכניסה',hl:['c:main.py','c:app.py','c:Dockerfile'],k:['main.py','subprocess.run',1],st:['main.py']},
+{c:'UI: רכיבי Streamlit בלבד',hl:['c:ui/sidebar.py','c:ui/header.py','c:ui/chat.py','c:ui/hitl_panel.py','c:ui/styles.py'],k:['app.py','from ui.styles',5]},
+{c:'Services: הפקידים, בלי ציור מסך',hl:['c:services/state_service.py','c:services/chat_service.py','c:services/approval_service.py','c:services/source_service.py'],k:['services/chat_service.py','def send_chat_message',10]},
+{c:'Agent: הגרף והשומר',hl:['c:agents/info_agent.py','c:middleware/hitl.py'],k:['agents/info_agent.py','agent = create_agent(',7]},
+{c:'Tools: הידיים',hl:['c:tools/search_tool.py','c:tools/approve_tool.py'],k:['tools/search_tool.py','@tool',2]},
+{c:'Config / Utils: מפתחות ולוגים',hl:['c:config/settings.py','c:utils/logger.py','c:.env.example'],k:['config/settings.py','GROQ_API_KEY = _get_setting',3]},
+{c:'LangChain: איפה בדיוק',hl:['l:langchain','c:agents/info_agent.py','c:middleware/hitl.py','c:tools/search_tool.py','c:tools/approve_tool.py','c:ui/chat.py'],ln:[['l:langchain','c:agents/info_agent.py'],['l:langchain','c:middleware/hitl.py'],['l:langchain','c:tools/search_tool.py'],['l:langchain','c:tools/approve_tool.py'],['l:langchain','c:ui/chat.py']],say:[['l:langchain','create_agent · ChatGroq · @tool\nHumanMessage / AIMessage / ToolMessage\nHumanInTheLoopMiddleware','down']],k:['agents/info_agent.py','from langchain.agents',2]},
+{c:'LangGraph: מנוע הריצה',hl:['l:langgraph','c:agents/info_agent.py','c:services/approval_service.py','c:services/chat_service.py','c:middleware/hitl.py'],ln:[['l:langgraph','c:agents/info_agent.py'],['l:langgraph','c:services/approval_service.py'],['l:langgraph','c:services/chat_service.py'],['l:langgraph','c:middleware/hitl.py']],say:[['l:langgraph','MemorySaver · Command(resume=…)\ninvoke · get_state(config)\ninterrupt() (בתוך ה-middleware)','down']],k:['services/approval_service.py','from langgraph.types import Command',1]},
+{c:'Groq = המוח · Tavily = הספרנית',hl:['l:groq','l:tavily','c:agents/info_agent.py','c:tools/search_tool.py'],ln:[['l:groq','c:agents/info_agent.py'],['l:tavily','c:tools/search_tool.py']],k:['tools/search_tool.py','client = TavilyClient',2]},
+{c:'Streamlit בכל ה-UI, והמטמון ב-source_service',hl:['l:streamlit','l:cache','c:app.py','c:services/state_service.py','c:services/source_service.py','c:ui/hitl_panel.py'],ln:[['l:streamlit','c:app.py'],['l:streamlit','c:ui/hitl_panel.py'],['l:streamlit','c:services/state_service.py'],['l:cache','c:services/source_service.py']],k:['services/source_service.py','_FALLBACK_SOURCES: List',1]},
+{c:'pytest, Docker ו-CI: בדיקה בלי מפתחות',hl:['l:pytest','l:docker','l:ci','l:dotenv','c:Dockerfile','c:config/settings.py'],ln:[['l:docker','c:Dockerfile'],['l:dotenv','c:config/settings.py']],say:[['l:ci','push → pytest (22, Groq/Tavily מדומים)\n→ docker build → GET /_stcore/health','up']],k:['.github/workflows/ci.yml','# No API keys are set',3]},
+{s:'primer',c:'create_agent בונה גרף ש-LangGraph מריץ',hl:['p:graph'],k:['agents/info_agent.py','agent = create_agent(',7]},
+{c:'node = תחנה: פונקציה שמקבלת state',hl:['p:node'],k:['lib:human_in_the_loop.py','def after_model(',3]},
+{c:'edge = מסילה. מותנית = מסוט',hl:['p:edge','p:cond']},
+{c:'state = מזוודת ה-messages שעוברת בין תחנות',hl:['p:state'],ptr:['m','g']},
+{c:'checkpointer = צלם אחרי כל צעד',hl:['p:ck'],pflash:1,k:['agents/info_agent.py','checkpointer=MemorySaver()',1]},
+{c:'thread_id = שם המגירה',hl:['p:thread','p:ck'],k:['services/state_service.py','st.session_state.config = {"configurable"',1]},
+{c:'interrupt() עוצר · Command(resume) ממשיך',hl:['p:stop','p:ticket'],k:['lib:human_in_the_loop.py','decisions = interrupt(hitl_request)',1]},
+/* ch2 boot */
+{ch:1,s:'world',c:'python main.py',hl:['main','st'],pk:[['main','st','subprocess.run(["streamlit", "run", "app.py"])']],k:['main.py','subprocess.run',1],st:['main.py','main()']},
+{c:'או: Docker',hl:['docker','st'],fx:['docker'],pk:[['docker','st','CMD streamlit run app.py --server.port=8501']],k:['Dockerfile','CMD [',1],st:['docker run','CMD']},
+{c:'דפדפן מתחבר → סשן → app.py רץ מלמעלה',hl:['user','st','app','locker'],pk:[['user','st','WebSocket: session חדש'],['st','app','exec(app.py)']],u:s=>{s.ss={}},k:['app.py','state_service.init_session_state()',1],st:['streamlit','app.py']},
+{c:'import: settings פותח את הכספת',hl:['env','cfg_settings'],pk:[['env','cfg_settings','load_dotenv()']],k:['config/settings.py','load_dotenv()',1],st:['app.py','import state_service','import config.settings']},
+{c:'קודם os.getenv, ואז st.secrets',hl:['env','cfg_settings'],say:[['cfg_settings','GROQ_MODEL ברירת מחדל:\nllama-3.1-8b-instant']],k:['config/settings.py','value = os.getenv(name)',8]},
+{c:'init_session_state: אין סוכן בלוקר',hl:['app','svc_state','locker'],pk:[['app','svc_state','init_session_state()']],k:['services/state_service.py','if "agent" not in st.session_state',2],st:['app.py','init_session_state()'],save:'boot'},
+{c:'בודק שיש שני מפתחות',hl:['svc_state','cfg_settings'],pk:[['cfg_settings','svc_state','GROQ_API_KEY ✓ TAVILY_API_KEY ✓']],k:['agents/info_agent.py','groq_api_key = settings.GROQ_API_KEY',10],st:['app.py','init_session_state()','create_info_gathering_agent()']},
+{c:'ChatGroq: המוח',hl:['brain'],say:[['brain','temperature=0.2\nparallel_tool_calls: False']],k:['agents/info_agent.py','llm = ChatGroq(',6],u:s=>{s.brainOn=1}},
+{c:'system prompt: הכללים, במילים',hl:['brain'],say:[['brain','search → approve → summary']],k:['agents/info_agent.py','system_prompt = (',10]},
+{c:'create_agent מרכיב את הגרף',hl:['n_start','n_model','n_guard','n_tools','n_end','t_search','t_approve','brain'],say:[['n_end','__start__ · model · tools\nHumanInTheLoopMiddleware.after_model\n__end__'],['n_guard','interrupt_on={"approve": True}','down']],k:['agents/info_agent.py','agent = create_agent(',7],u:s=>{s.built=1;s.ss.agent='CompiledStateGraph'}},
+{c:'MemorySaver: מחברת ב-RAM',hl:['cab'],k:['agents/info_agent.py','checkpointer=MemorySaver()',1],u:s=>{s.ckOn=1}},
+{c:'thread_id ו-config נכנסים ללוקר',hl:['svc_state','locker'],k:['services/state_service.py','if "thread_id" not in st.session_state',5],u:s=>{s.ss.thread_id=T1+'-7c1d-4e0b-9a55-…';s.cur=T1},st:['app.py','init_session_state()']},
+{c:'pending_sources = [] · research_runs = 0',hl:['locker'],k:['services/state_service.py','if "pending_sources" not in st.session_state',5],u:s=>{s.ss.pending=[];s.ss.runs=0}},
+{c:'סרגל צד: Thread ID ומצב המפתחות',hl:['ui_sidebar','svc_state'],k:['ui/sidebar.py','thread_id = state_service.get_thread_id()',9],st:['app.py','render_sidebar()']},
+{c:'יש סוכן → ממשיכים',hl:['app','locker'],k:['app.py','agent = state_service.get_agent()',2],st:['app.py']},
+{c:'check_interrupted: המגירה ריקה',hl:['svc_chat','cab'],pk:[['svc_chat','cab','get_state(config)'],['cab','svc_chat','values={} · next=()']],k:['services/chat_service.py','def check_interrupted',18],st:['app.py','check_interrupted()','get_agent_state()','agent.get_state(config)']},
+{c:'Idle · Welcome · תיבת צ׳אט',hl:['ui_header','ui_chat'],k:['app.py','if is_interrupted and pending_tool_call:',4],u:s=>{s.ui.pill='Idle';s.ui.input=1},st:['app.py','render_chat_input()']},
+/* ch3 ask */
+{ch:2,c:'המשתמש מקליד נושא',hl:['user','ui_chat'],pk:[['user','ui_chat','"solid-state batteries"']],k:['ui/chat.py','user_input = st.chat_input',1],st:['browser']},
+{c:'שליחה = rerun מלא של app.py',fx:['rerun'],hl:['st','app','locker'],say:[['st','כל קליק מריץ את הקובץ מחדש','down']],k:['app.py','state_service.init_session_state()',1],st:['streamlit','rerun','app.py']},
+{c:'הפעם chat_input מחזיר טקסט · research_runs 0 → 1',hl:['ui_chat','svc_state','locker'],k:['ui/chat.py','if not state_service.can_start_research()',6],u:s=>{s.ss.runs=1},st:['app.py','render_chat_input()']},
+{c:'קו הטלפון היחיד אל הסוכן',hl:['ui_chat','svc_chat'],pk:[['ui_chat','svc_chat','send_chat_message(text)']],k:['services/chat_service.py','def send_chat_message',10],st:['app.py','render_chat_input()','send_chat_message()']},
+{c:'invoke: עולים לרכבת',hl:['svc_chat','n_start','cab'],pk:[['svc_chat','n_start','invoke({"messages": [user]}, config)']],tr:['n_start','n_start'],snap:1,u:s=>{s.ck[T1]={m:['H:solid-state batteries'],next:'model',n:2};s.ui.input=0;s.ui.spin=1},k:['services/chat_service.py','agent.invoke({',3],st:['send_chat_message()','agent.invoke()','__start__']},
+{c:'model: המוח מקבל את ההקשר',hl:['n_model','brain'],tr:['n_start','n_model'],pk:[['n_model','brain','[System, Human]']],u:s=>{s.llm=['S','H']},k:['agents/info_agent.py','"- First, search',1],st:['agent.invoke()','model','ChatGroq']},
+{c:'המוח רק מדבר: ממלא טופס JSON',hl:['brain','n_model'],say:[['brain','{"name": "search",\n "args": {"query":\n  "solid-state batteries 2026"}}']],snap:1,u:s=>{push(s,'As:solid-state batteries 2026');nx(s,'after_model',3)},k:['tools/search_tool.py','class SearchInput',2],st:['agent.invoke()','model'],save:'m1'},
+{c:'השומר: search? לא ברשימה → עובר',hl:['n_guard'],tr:['n_model','n_guard'],snap:1,say:[['n_guard','"search" not in interrupt_on\n→ continue']],u:s=>{nx(s,'tools',4)},k:['lib:human_in_the_loop.py','if (config := self.interrupt_on.get',3],st:['agent.invoke()','after_model']},
+{c:'tools: היד מפעילה את search',hl:['n_tools','t_search'],tr:['n_guard','n_tools'],pk:[['n_tools','t_search','search(query="solid-state batteries 2026")']],k:['tools/search_tool.py','def search(query: str)',1],st:['agent.invoke()','tools','search()'],save:'srch'},
+{c:'הספרנית Tavily מביאה 3 מקורות',hl:['t_search','tavily'],pk:[['t_search','tavily','client.search(query, search_depth="advanced")'],['tavily','t_search','results: 3 × {title, url, content}']],k:['tools/search_tool.py','client = TavilyClient',3]},
+{c:'התוכן המלא → למדף',hl:['t_search','svc_src','shelf_g','shelf_s'],pk:[['t_search','shelf_g','set_gathered_sources(results)'],['t_search','shelf_s','(רק אם ה-thread מגיע לסשן)']],u:s=>{s.fb=['B1','B2','B3'];s.ss.gathered='?'},k:['services/source_service.py','def set_gathered_sources',21],st:['tools','search()','set_gathered_sources()']},
+{c:'ל-LLM מגיע רק תקציר של 150 תווים',hl:['t_search','n_tools'],snap:1,say:[['t_search','Source ID: 1\nTitle: …  URL: …\nBrief: content[:150] + "..."']],u:s=>{push(s,'Ts');nx(s,'model',5)},k:['tools/search_tool.py','snippet = res.get("content", "")',13],st:['tools','search()'],save:'ts1'},
+{c:'model שוב: הפעם טופס approve',hl:['n_model','brain'],tr:['n_tools','n_model'],snap:1,pk:[['n_model','brain','[System, Human, AI, Tool]']],say:[['brain','{"name": "approve",\n "args": {"sources":\n  "Tech: 1,2 | News: 3"}}','down']],u:s=>{s.llm=['S','H','As','Ts'];push(s,'Aa');nx(s,'after_model',6)},k:['tools/approve_tool.py','class ApproveInput',2],st:['agent.invoke()','model']},
+{c:'השומר: approve → עצור!',hl:['n_guard'],tr:['n_model','n_guard'],stop:1,say:[['n_guard','interrupt(HITLRequest)','down']],k:['lib:human_in_the_loop.py','decisions = interrupt(hitl_request)',1],st:['agent.invoke()','after_model','interrupt()']},
+{c:'הרכבת קפואה. הצילום במגירה',hl:['cab','n_guard'],say:[['cab','next = ("HumanInTheLoopMiddleware.after_model",)\n6 checkpoints']],k:['lib:human_in_the_loop.py','hitl_request = HITLRequest(',4]},
+{c:'invoke חוזר עם __interrupt__',hl:['n_guard','svc_chat'],pk:[['n_guard','svc_chat','{"messages": […], "__interrupt__": […]}']],say:[['svc_chat','action_requests: [approve]\nallowed_decisions: ["approve",\n "edit", "reject", "respond"]']],k:['services/chat_service.py','agent.invoke({',3],st:['send_chat_message()','← return']},
+{c:'st.rerun()',fx:['rerun'],hl:['ui_chat','st'],k:['ui/chat.py','st.rerun()',1],u:s=>{s.ui.spin=0},st:['render_chat_input()','st.rerun()'],save:'p1pre'},
+/* ch4 */
+{ch:3,c:'rerun: הסקריפט מתחיל מחדש. הלוקר שורד',fx:['rerun'],hl:['locker','app','st'],say:[['locker','agent · thread_id · config\nresearch_runs = 1','down']],k:['services/state_service.py','def init_session_state',18],st:['streamlit','rerun','app.py']},
+{c:'check_interrupted → True',hl:['svc_chat','cab'],pk:[['svc_chat','cab','get_state(config)'],['cab','svc_chat','last message: AIMessage → approve']],k:['services/chat_service.py','last_msg = state.values["messages"][-1]',7],u:s=>{s.ui.pill='Awaiting Approval'},st:['app.py','check_interrupted()']},
+{c:'היסטוריה + סטטוס “Awaiting Approval”',hl:['ui_header','ui_chat'],k:['ui/chat.py','if msg.tool_calls:',6],st:['app.py','render_chat_history()']},
+{c:'במקום תיבת צ׳אט: לוח הבדיקה',hl:['ui_hitl','app'],k:['app.py','if is_interrupted and pending_tool_call:',2],u:s=>{s.ui.board=1},st:['app.py','render_hitl_panel()']},
+{c:'המקורות עוברים מהמדף ללוקר',hl:['svc_appr','shelf_g','locker'],pk:[['shelf_g','svc_appr','get_gathered_sources()'],['svc_appr','locker','pending_sources = list(gathered)']],k:['services/approval_service.py','def get_pending_sources_for_review',12],u:s=>{s.ss.pending=['B1','B2','B3']},st:['render_hitl_panel()','get_pending_sources_for_review()']},
+{c:'תיבת סימון לכל מקור: src_cb_0..2',hl:['ui_hitl','locker'],k:['services/state_service.py','def get_source_checkbox',8],u:s=>{s.ss.cb=[1,1,1]},st:['render_hitl_panel()','initialize_checkbox_states(3)']},
+{c:'בלוח: תוכן מלא, לא רק תקציר',hl:['ui_hitl'],k:['ui/hitl_panel.py','for original_idx, src in filtered_sources:',16],st:['render_hitl_panel()']},
+{c:'ביטול סימון של B2 → עוד rerun',fx:['rerun'],hl:['user','ui_hitl','locker'],pk:[['user','ui_hitl','☐ B2']],u:s=>{s.ss.cb=[1,0,1]},k:['ui/hitl_panel.py','is_selected = st.checkbox(',1],st:['streamlit','rerun','render_hitl_panel()'],save:'p1'},
+/* ch5a approve */
+{ch:4,c:'לוחצים Approve → rerun, והכפתור True',fx:['rerun'],hl:['user','ui_hitl'],pk:[['user','ui_hitl','Approve & Summarize']],k:['ui/hitl_panel.py','if st.button("✅ Approve',7],u:s=>{s.ui.spin='Generating final summary of approved sources...'},st:['app.py','render_hitl_panel()']},
+{c:'נבחרו 2 מתוך 3',hl:['ui_hitl','svc_appr'],pk:[['ui_hitl','svc_appr','approve_sources(pending, [0, 2])']],k:['services/approval_service.py','def approve_sources',11],st:['render_hitl_panel()','approve_sources()']},
+{c:'בונים כרטיס: החלטת edit',hl:['svc_appr'],say:[['svc_appr','Command(resume={"decisions": [{\n "type": "edit", "edited_action": {\n  "name": "approve", "args": {"sources":\n  "Source 1: … Detailed Content: …"}}}]})']],k:['services/approval_service.py','def build_approval_command',14],st:['approve_sources()','build_approval_command()']},
+{c:'מנקים קודם, ורק אז ממשיכים',hl:['locker','shelf_g','shelf_s','svc_appr'],k:['services/approval_service.py','state_service.clear_checkbox_states(len(pending))',3,'def approve_sources'],u:s=>{s.ss.cb=null;s.ss.pending=[];s.fb=[];s.ss.gathered=[]},st:['approve_sources()','clear…()']},
+{c:'resume_agent: הכרטיס נכנס לגרף',hl:['svc_appr','svc_chat','cab'],pk:[['svc_appr','svc_chat','resume_agent(cmd)'],['svc_chat','cab','invoke(Command(resume=…), config)']],k:['services/chat_service.py','def resume_agent',8],st:['approve_sources()','resume_agent()','agent.invoke(Command)']},
+{c:'הצילום משוחזר מהמגירה',hl:['cab','n_guard'],pk:[['cab','n_guard','checkpoint #6 · thread '+T1]],say:[['n_guard','הצומת רץ שוב מהשורה הראשונה','down']],k:['lib:human_in_the_loop.py','def after_model(',3],st:['agent.invoke(Command)','after_model']},
+{c:'interrupt() מחזיר עכשיו את ההחלטה',hl:['n_guard'],say:[['n_guard','decisions = [{"type": "edit", …}]','down']],k:['lib:human_in_the_loop.py','decisions = interrupt(hitl_request)',1]},
+{c:'edit: הקריאה מוחלפת לפני הריצה',hl:['n_guard'],say:[['n_guard','ב-AIMessage נשארים\nהארגומנטים המקוריים','down']],k:['lib:human_in_the_loop.py','if decision["type"] == "edit"',2],u:s=>{nx(s,'tools',7)},snap:1},
+{c:'approve רץ עם 2 המקורות המלאים',hl:['n_tools','t_approve'],tr:['n_guard','n_tools'],pk:[['n_tools','t_approve','approve(sources="Source 1 … Source 2 …")']],snap:1,u:s=>{push(s,'Te');nx(s,'model',8)},k:['tools/approve_tool.py','def approve(sources: str)',7],st:['agent.invoke(Command)','tools','approve()']},
+{c:'ToolMessage אמיתי מההרצה',hl:['t_approve'],say:[['t_approve','Note: a human reviewer replaced this tool call\nbefore it ran. … Executed instead: approve(…)\nTool response: Sources approved for summary:']],k:['tools/approve_tool.py','return f"Sources approved',1]},
+{c:'B2 לא מגיע ל-LLM בכלל',hl:['n_model','brain'],tr:['n_tools','n_model'],pk:[['n_model','brain','[S, H, AI, Tool, AI, Tool(edited)]']],say:[['brain','B1 + B3: תוכן מלא\nB2: לא קיים','down']],snap:1,u:s=>{s.llm=['S','H','As','Ts','Aa','Te'];push(s,'Af');nx(s,'after_model',9)},st:['agent.invoke(Command)','model']},
+{c:'המוח כותב סיכום (בלי tool_calls)',hl:['brain'],say:[['brain','Summary: …','down']],k:['agents/info_agent.py',"\"- Once the 'approve' tool",1]},
+{c:'אין tool_calls → __end__',hl:['n_guard','n_end','cab'],tr:['n_model','n_guard','n_end'],snap:1,u:s=>{nx(s,'',10)},k:['lib:human_in_the_loop.py','if not last_ai_msg or not last_ai_msg.tool_calls:',2],st:['agent.invoke(Command)','after_model','__end__']},
+{c:'rerun: הסיכום בצ׳אט, תיבת הצ׳אט חוזרת',fx:['rerun'],hl:['ui_chat','ui_header'],k:['services/chat_service.py','if hasattr(last_msg, "tool_calls") and last_msg.tool_calls:',1],u:s=>{s.ui={pill:'Ready for Instruction',board:0,input:1}},st:['app.py','check_interrupted() → False'],save:'done'},
+/* ch5b reject */
+{ch:5,from:'p1',c:'אותה עצירה, ענף אחר: דחייה',fx:['rewind'],hl:['ui_hitl','n_guard'],k:['ui/hitl_panel.py','feedback_text = st.text_area(',5],st:['render_hitl_panel()']},
+{c:'משוב + Reject → rerun',fx:['rerun'],hl:['user','ui_hitl','locker'],pk:[['user','ui_hitl','"Need peer-reviewed sources from 2026"']],u:s=>{s.ss.feedback='Need peer-reviewed sources from 2026';s.ui.spin='Submitting feedback and restarting search...'},k:['ui/hitl_panel.py','if st.button("❌ Reject',4],st:['render_hitl_panel()','reject_sources()']},
+{c:'כרטיס דחייה',hl:['svc_appr'],say:[['svc_appr','Command(resume={"decisions": [{\n "type": "reject", "message":\n "Need peer-reviewed sources from 2026"}]})']],k:['services/approval_service.py','def build_rejection_command',10],st:['reject_sources()','build_rejection_command()']},
+{c:'מנקים, ורק אז ממשיכים',hl:['shelf_g','shelf_s','locker','svc_appr'],k:['services/approval_service.py','state_service.clear_checkbox_states(len(pending))',5,'def reject_sources'],u:s=>{s.ss.cb=null;s.ss.pending=[];s.fb=[];s.ss.gathered=[]},st:['reject_sources()','clear…() → resume_agent()']},
+{c:'interrupt() מחזיר reject',hl:['n_guard','cab','svc_chat'],pk:[['svc_chat','cab','invoke(Command, config)'],['cab','n_guard','checkpoint #6']],k:['lib:human_in_the_loop.py','revised_tool_call, tool_message = self._process_decision(',3],st:['resume_agent()','agent.invoke(Command)','after_model']},
+{c:'ToolMessage מסונתז. approve לא רץ בכלל',hl:['n_guard'],say:[['n_guard','User rejected the tool call for `approve`\nwith reason: Need peer-reviewed sources from 2026','down']],snap:1,u:s=>{push(s,'Tr');nx(s,'model',7)}},
+{c:'חזרה ל-model בקשת המותנית',hl:['n_model','brain'],tr:['n_guard','n_model'],pk:[['n_model','brain','[…, AI, Tool(rejected)]']],say:[['brain','{"name": "search", "args": {"query":\n "solid-state batteries peer-reviewed 2026"}}','down']],snap:1,u:s=>{s.llm=['S','H','As','Ts','Aa','Tr'];push(s,'As:…peer-reviewed 2026');nx(s,'after_model',8)},st:['agent.invoke(Command)','model']},
+{c:'חיפוש חדש, עדיין בתוך אותו invoke',hl:['n_guard','n_tools','t_search','tavily'],tr:['n_model','n_guard','n_tools'],pk:[['t_search','tavily','search("…peer-reviewed 2026")'],['tavily','t_search','3 papers']],snap:1,u:s=>{push(s,'Ts');nx(s,'model',10)},k:['tools/search_tool.py','response = client.search(',2],st:['resume_agent()','agent.invoke(Command)','tools','search()']},
+{c:'המדף מתמלא מחדש',hl:['shelf_g','shelf_s','t_search'],pk:[['t_search','shelf_g','set_gathered_sources(papers)']],u:s=>{s.fb=['P1','P2','P3'];s.ss.gathered='?'},k:['services/source_service.py','_FALLBACK_SOURCES.extend(sources)',1]},
+{c:'approve שוב → עצירה שנייה',hl:['n_model','n_guard','brain','cab'],tr:['n_tools','n_model','n_guard'],stop:1,say:[['cab','11 checkpoints\nnext = (…after_model,)']],u:s=>{s.llm=['S','H','As','Ts','Aa','Tr','As','Ts'];push(s,'Aa');nx(s,'after_model',11)},k:['lib:human_in_the_loop.py','decisions = interrupt(hitl_request)',1],st:['agent.invoke(Command)','after_model','interrupt()']},
+{c:'rerun → לוח חדש עם המאמרים',fx:['rerun'],hl:['ui_hitl','locker','shelf_g'],pk:[['shelf_g','locker','pending_sources = [P1, P2, P3]']],u:s=>{s.ss.pending=['P1','P2','P3'];s.ss.cb=[1,1,1];s.ui.spin=0},k:['services/approval_service.py','if not pending and gathered:',3],st:['app.py','render_hitl_panel()'],save:'p2'},
+{from:'p1',c:'הבאג ש-7e42cec תיקן: resume לפני clear',fx:['bug'],hl:['svc_appr','svc_chat'],u:s=>{s.ss.feedback='Need peer-reviewed sources from 2026'},say:[['svc_appr','1. resume_agent()\n2. clear_sources()']],k:['ui/hitl_panel.py@7e42cec^','chat_service.resume_agent(resume_command)',4,'Reject & Re-Search'],st:['render_hitl_panel()','(לפני התיקון)']},
+{c:'בתוך resume: החיפוש החדש ממלא את המדף',fx:['bug'],hl:['n_tools','t_search','shelf_g'],tr:['n_guard','n_model','n_guard','n_tools','n_model','n_guard'],pk:[['t_search','shelf_g','P1 P2 P3']],u:s=>{s.fb=['P1','P2','P3'];push(s,'Tr','As:…peer-reviewed 2026','Ts','Aa');nx(s,'after_model',11)}},
+{c:'ואז clear מוחק את התוצאות החדשות',fx:['bug'],hl:['shelf_g','svc_src'],boom:'shelf_g',u:s=>{s.fb=[]},k:['ui/hitl_panel.py@7e42cec^','source_service.clear_sources()',1,'Reject & Re-Search']},
+{c:'rerun: הגרף עצור, והלוח ריק',fx:['bug','rerun'],hl:['ui_hitl','n_guard'],u:s=>{s.ss.pending=[];s.ss.cb=null;s.ui.stuck=1;s.ui.spin=0},say:[['ui_hitl','if pending: → False\nאין לוח, ואין תיבת צ׳אט','down']],k:['ui/hitl_panel.py','if pending:',1]},
+{from:'p2',c:'התיקון: clear → resume (הטסטים לא בודקים סדר)',hl:['svc_appr'],say:[['svc_appr','1. clear  2. resume ✓']],k:['services/approval_service.py','source_service.clear_sources()',3,'def reject_sources'],st:['reject_sources()']},
+{c:'מאשרים 2 מ-3 → סיכום → __end__ · 15 צילומים',hl:['n_end','cab','ui_chat'],tr:['n_guard','n_tools','n_model','n_guard','n_end'],snap:1,d:1.4,u:s=>{push(s,'Te','Af');nx(s,'',15);s.llm=['S','H','As','Ts','Aa','Tr','As','Ts','Aa','Te'];s.ss.pending=[];s.ss.cb=null;s.fb=[];s.ss.gathered=[];s.ui={pill:'Ready for Instruction',board:0,input:1}},k:['tests/test_approval_service.py','mock_clear_checkboxes.assert_called_once_with(2)',3],st:['approve_sources()','resume_agent()','__end__']},
+/* ch6 scenarios */
+{ch:6,from:'p1',c:'אף מקור לא מסומן',fx:['rerun'],hl:['ui_hitl','user'],pk:[['user','ui_hitl','Approve (0 נבחרו)']],u:s=>{s.ss.cb=[0,0,0]},say:[['ui_hitl','Please select at least one source to approve.','down']],k:['ui/hitl_panel.py','if not selected_indices:',2],st:['render_hitl_panel()']},
+{c:'אין resume. הגרף נשאר עצור',hl:['n_guard','svc_appr'],say:[['svc_appr','גם כאן: ValueError\n(שכבת הגנה שנייה)']],k:['services/approval_service.py','if not selected_indices:',2]},
+{from:'boot',c:'אין מפתחות בכספת',hl:['env','cfg_settings'],u:s=>{s.env.GROQ_API_KEY='';s.env.TAVILY_API_KEY=''},k:['agents/info_agent.py','if not groq_api_key or not tavily_api_key:',7],st:['init_session_state()','create_info_gathering_agent()']},
+{c:'agent = None → מסך שגיאה → st.stop()',hl:['app','ui_chat','locker'],u:s=>{s.ss.agent='None';s.ss.thread_id=T1+'-…';s.cur=T1;s.ss.pending=[];s.ss.runs=0;s.ui.err=1},k:['app.py','if agent is None:',11],st:['app.py','st.stop()']},
+{from:'srch',c:'Tavily נופל (למשל מכסה)',hl:['tavily','t_search'],boom:'tavily',pk:[['t_search','tavily','client.search(…)']],k:['tools/search_tool.py','except Exception as e:',3],st:['tools','search()','except']},
+{c:'השגיאה הופכת ל-ToolMessage, והגרף ממשיך',hl:['n_tools','n_model','brain'],tr:['n_tools','n_model'],say:[['brain','"Error running search: …"\nלנסות שוב? לענות?','down']],u:s=>{push(s,'Tx');s.llm=['S','H','As','Tx']},snap:1,k:['tools/search_tool.py','return f"Error running search',1]},
+{from:'done',c:'מכסת ריצות לסשן',hl:['user','ui_chat','svc_state','locker'],pk:[['user','ui_chat','נושא חדש']],u:s=>{s.env.MAX_RESEARCH_RUNS_PER_SESSION='1';s.ui.warn='This public demo allows a limited number of research runs'},say:[['svc_chat','לא נקרא בכלל']],k:['services/state_service.py','def can_start_research',7],st:['render_chat_input()','can_start_research() → False']},
+{from:'done',c:'New Thread: מגירה חדשה',hl:['ui_sidebar','svc_state','locker','cab'],pk:[['user','ui_sidebar','New Research Thread']],u:s=>{s.cur=T2;s.ss.thread_id=T2+'-31aa-4c7e-…';s.ss.pending=[];s.ss.cb=null;s.fb=[];s.ss.gathered=[];s.ui={pill:'Idle',board:0,input:1}},say:[['cab','המגירה הישנה נשארת בזיכרון','up']],k:['services/state_service.py','def reset_thread',12],st:['render_sidebar()','reset_thread()']},
+{c:'research_runs לא מתאפס (בכוונה)',hl:['locker'],k:['services/state_service.py','The counter deliberately survives reset_thread()',1]},
+{c:'הפעלה מחדש של השרת: כל ה-RAM נמחק',fx:['wipe'],hl:['locker','cab','shelf_g','env'],u:s=>{s.ss=null;s.ck={};s.cur='';s.fb=[];s.ckOn=0;s.dead=1;s.built=0;s.ui={pill:'',board:0}},say:[['env','רק .env על הדיסק שורד']],k:['agents/info_agent.py','checkpointer=MemorySaver()',1],st:['process restart']},
+{c:'וגם רענון טאב = סשן חדש = MemorySaver חדש',hl:['user','locker','cab'],u:s=>{s.dead=0;s.ss={agent:'CompiledStateGraph',thread_id:'c0de4f19-…',pending:[],runs:0};s.cur='c0de4f19';s.ckOn=1;s.built=1;s.ui={pill:'Idle',board:0,input:1}},k:['services/state_service.py','st.session_state.agent = create_info_gathering_agent()',1],st:['new session','init_session_state()']},
+{from:'m1',c:'parallel_tool_calls=False: טופס אחד בכל פעם',hl:['brain','n_model'],say:[['brain','search + approve באותו תור?\n✗ approve עם מקורות שעוד לא נמצאו','down']],k:['agents/info_agent.py','model_kwargs={"parallel_tool_calls": False}',1],st:['ChatGroq']},
+{c:'וגם הפרומפט אוסר: CRITICAL',hl:['brain'],k:['agents/info_agent.py','"- CRITICAL:',1]},
+{from:'ts1',c:'חולשה: המוח מדלג על approve',hl:['brain','n_model'],tr:['n_tools','n_model'],say:[['brain','"Here is a summary…"\n(מתוך התקצירים בלבד)','down']],u:s=>{s.llm=['S','H','As','Ts'];push(s,'Af');nx(s,'after_model',6)},snap:1,st:['model']},
+{c:'אין tool_call → השומר לא עוצר → __end__',fx:['bypass'],hl:['n_guard','n_end'],tr:['n_model','n_guard','n_end'],u:s=>{nx(s,'',7)},k:['lib:human_in_the_loop.py','if not last_ai_msg or not last_ai_msg.tool_calls:',2],st:['after_model','__end__']},
+{c:'רק הפרומפט מבקש approve. שום קוד לא מחייב',hl:['brain'],say:[['brain','אפשר לחייב: tool_choice ·\nבדיקה אחרי model · קשת קבועה','down']],k:['agents/info_agent.py','"- Submit the grouped list',1]},
+{from:'p1pre',c:'שני משתמשים, מדף גלובלי אחד',fx:['user2'],hl:['user','shelf_g'],u:s=>{s.user2=1},k:['services/source_service.py','_FALLBACK_SOURCES: List',1],st:['module global']},
+{c:'משתמש ב׳ מחפש: המדף נדרס',hl:['shelf_g'],pk:[['docker','shelf_g','set_gathered_sources(Q1 Q2 Q3)']],u:s=>{s.fb=['Q1','Q2','Q3']},k:['services/source_service.py','_FALLBACK_SOURCES.clear()',2],st:['session B','search()','set_gathered_sources()']},
+{c:'משתמש א׳ מקבל את המקורות של ב׳',fx:['rerun'],hl:['ui_hitl','locker','shelf_g'],pk:[['shelf_g','locker','pending = [Q1, Q2, Q3] ✗']],u:s=>{s.ss.pending=['Q1','Q2','Q3'];s.ss.cb=[1,1,1];s.ui.board=1;s.ui.pill='Awaiting Approval'},say:[['shelf_g','וגם clear_sources של ב׳\nמרוקן את המדף של א׳','down']],k:['services/source_service.py','return _FALLBACK_SOURCES',1],st:['session A','get_gathered_sources()']},
+/* ch7 store */
+{ch:7,from:'done',s:'store',c:'מפת זיכרון: מה חי איפה',k:['services/state_service.py','def init_session_state',18]},
+{c:'לכל טאב לוקר משלו, ובתוכו סוכן ו-MemorySaver',hl:['m:sessA','m:sessB','m:browser'],k:['services/state_service.py','st.session_state.agent = create_info_gathering_agent()',1]},
+{c:'גלובלי לתהליך: המדף ו-settings',hl:['m:glob','m:set'],k:['services/source_service.py','_FALLBACK_SOURCES: List',1]},
+{c:'דיסק: .env (נקרא פעם אחת)',hl:['m:disk','m:set'],k:['config/settings.py','GROQ_API_KEY = _get_setting',3]},
+{c:'חיצוני: Groq ו-Tavily לא זוכרים',hl:['m:ext'],k:['services/chat_service.py','agent.invoke({',3]},
+{c:'rerun: הכול שורד',hl:['m:mx'],mx:1,k:['app.py','state_service.init_session_state()',1]},
+{c:'New Thread: חלק מהלוקר מתאפס, המדף מתרוקן',hl:['m:mx'],mx:2,k:['services/state_service.py','def reset_thread',12]},
+{c:'רענון טאב: הסשן אבד, המדף הגלובלי נשאר',hl:['m:mx'],mx:3},
+{c:'restart: רק הדיסק שורד',hl:['m:mx'],mx:4,k:['agents/info_agent.py','checkpointer=MemorySaver()',1]},
+/* ch8 trade-offs */
+{ch:8,s:'trade',c:'LangChain + LangGraph מול החלופות',tw:{t:'create_agent מול לולאה ידנית / StateGraph / CrewAI',an:'create_agent (נבחר)',a:['HITL מוכן כ-middleware','checkpointer + interrupt','סוכן ב-~60 שורות'],bn:'חלופות',b:['לולאת API: שליטה מלאה, אפס תלות','StateGraph ידני: כל קשת גלויה','CrewAI: צוות סוכנים, פחות שליטה ב-pause'],cost:'צומת after_model נסתר + API שמשתנה מהר'},k:['agents/info_agent.py','agent = create_agent(',7]},
+{c:'Groq מול OpenAI / Claude',tw:{t:'Groq (Llama) מול OpenAI / Claude',an:'Groq',a:['מהיר מאוד','זול, יש שכבה חינמית','מודל פתוח'],bn:'OpenAI / Claude',b:['tool calling אמין יותר','מבינים הוראות ארוכות טוב יותר'],cost:'מודל קטן (ברירת מחדל 8B) עלול לדלג על approve',tilt:5},k:['config/settings.py','GROQ_MODEL = _get_setting',1]},
+{c:'Tavily מול SerpAPI',tw:{t:'Tavily מול SerpAPI',an:'Tavily',a:['מחזיר תוכן נקי ל-LLM','search_depth="advanced"'],bn:'SerpAPI',b:['תוצאות גוגל גולמיות','צריך לגרד את הדפים בעצמך'],cost:'עוד ספק, עוד מכסה',tilt:6},k:['tools/search_tool.py','response = client.search(',1]},
+{c:'כלי חיפוש משלי מול הכלי המובנה',tw:{t:'search משלי מול TavilySearch המובנה',an:'search משלי',a:['תוצאות מלאות נשמרות במדף','רק 150 תווים ל-LLM (חוסך טוקנים)'],bn:'TavilySearch',b:['אפס קוד','ה-LLM רואה הכול'],cost:'צריך מטמון צדדי, והמדף הגלובלי דולף',tilt:5},k:['tools/search_tool.py','# Store full results in source_service',2]},
+{c:'כלי + middleware מול שער בפרומפט בלבד',tw:{t:'approve + middleware מול "בבקשה תעצור" בפרומפט',an:'tool + middleware',a:['עצירה אמיתית כשה-approve נקרא','state נשמר, אפשר להמשיך'],bn:'פרומפט בלבד',b:['פשוט','אין עצירה, אין המשך'],cost:'עדיין שום דבר לא מחייב לקרוא ל-approve',tilt:8},k:['middleware/hitl.py','hitl_middleware = HumanInTheLoopMiddleware(',3]},
+{c:'edit מול approve',tw:{t:'החלטת edit מול approve',an:'edit',a:['רק המקורות שנבחרו מגיעים ל-LLM','תוכן מלא במקום תקציר'],bn:'approve',b:['פשוט יותר','ה-LLM מקבל את הרשימה שלו'],cost:'ב-AIMessage שבהיסטוריה נשארים הארגומנטים המקוריים',tilt:7},k:['services/approval_service.py','"type": "edit"',1]},
+{c:'MemorySaver מול Postgres',tw:{t:'MemorySaver מול PostgresSaver',an:'MemorySaver',a:['אפס הגדרה','מהיר'],bn:'Postgres',b:['שורד restart','כמה שרתים, אותו thread'],cost:'הכול נמחק ב-restart או ברענון טאב',tilt:3},k:['agents/info_agent.py','from langgraph.checkpoint.memory import MemorySaver',1]},
+{c:'Streamlit מול FastAPI + React',tw:{t:'Streamlit מול FastAPI + React',an:'Streamlit',a:['UI ב-Python בלבד','deploy חינמי'],bn:'FastAPI + React',b:['שליטה מלאה ב-state','API אמיתי, אסינכרוני, streaming'],cost:'rerun בכל קליק, ו-invoke חוסם את הסשן',tilt:4},k:['ui/chat.py','with st.spinner(',3]},
+{c:'mocks מול בדיקות אינטגרציה',tw:{t:'22 טסטים עם mocks מול אינטגרציה',an:'mocks',a:['CI בלי מפתחות','~2 שניות, דטרמיניסטי'],bn:'אינטגרציה',b:['בודק את הגרף האמיתי','תופס שינויים ב-API'],cost:'לא בודקים את הגרף ולא את סדר clear → resume',tilt:5},k:['tests/test_search_tool.py','@patch',3]},
+];
+
+/* ---------- precompute states ---------- */
+const clone=o=>JSON.parse(JSON.stringify(o));
+const SAVE={};let cur=ST0(),curS='map',curC=0;const SS=[];
+B.forEach((b,i)=>{if(b.from)cur=clone(SAVE[b.from]);else cur=clone(cur);
+ b.s=b.s||curS;curS=b.s;b.ch=b.ch??curC;curC=b.ch;
+ if(b.u)b.u(cur);if(b.tr)cur.at=b.tr[b.tr.length-1];
+ SS.push(cur);if(b.save)SAVE[b.save]=clone(cur)});
+const DUR=B.map(b=>3600*(b.d||1)+(b.say||b.tw?900:0));
+const START=[];let acc=0;DUR.forEach(d=>{START.push(acc);acc+=d});const TOTAL=acc;
+
+/* ---------- code panel ---------- */
+const KW=/\b(def|return|if|else|elif|for|in|not|and|or|import|from|as|try|except|with|class|None|True|False|is|global|raise|async|await|lambda|while|break|continue|pass)\b/;
+function hlPy(l){let o='',m;const re=/(#.*$)|(f?"(?:[^"\\]|\\.)*"|f?'(?:[^'\\]|\\.)*')|(@\w+)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)|([\s\S])/g;
+ while((m=re.exec(l))){if(m[1])o+=`<span class="c">${esc(m[1])}</span>`;else if(m[2])o+=`<span class="s">${esc(m[2])}</span>`;else if(m[3])o+=`<span class="d">${esc(m[3])}</span>`;else if(m[4])o+=`<span class="n">${esc(m[4])}</span>`;else if(m[5])o+=KW.test(m[5])&&m[5].match(KW)[0]===m[5]?`<span class="k">${m[5]}</span>`:esc(m[5]);else o+=esc(m[6])}
+ return o}
+function resolve(k){const f=F[k[0]];if(!f){console.error('missing file',k[0]);return null}
+ let from=0;if(k[3]){from=f.l.findIndex(l=>l.includes(k[3]));if(from<0){console.error('after anchor',k);from=0}}
+ const i=f.l.findIndex((l,j)=>j>=from&&l.includes(k[1]));if(i<0){console.error('anchor not found',k);return null}
+ return{f,i,n:k[2]||1}}
+let lastK=null;
+function showCode(b){let k=b.k;if(!k){for(let j=B.indexOf(b);j>=0;j--)if(B[j].k){k=B[j].k;break}}
+ const key=JSON.stringify(k);if(key===lastK)return;lastK=key;if(!k)return;
+ const r=resolve(k);if(!r)return;const{f,i,n}=r;
+ const a=Math.max(0,i-4),z=Math.min(f.l.length,i+n+(n>8?2:6));
+ $('#cpath').textContent=(f.label||k[0].replace('@7e42cec^','  @ 7e42cec^ (לפני התיקון)'));
+ $('#crange').textContent=`L${f.s+i}${n>1?'–'+(f.s+i+n-1):''}`;
+ $('#cbody').innerHTML=f.l.slice(a,z).map((l,j)=>`<div class="${a+j>=i&&a+j<i+n?'hl':''}"><i>${f.s+a+j}</i><span>${hlPy(l)||' '}</span></div>`).join('');
+ const h=$('#cbody .hl');if(h)$('#cbody').scrollTop=Math.max(0,h.offsetTop-$('#cbody').offsetTop-40)}
+function showStack(b){let st=b.st;if(!st)for(let j=B.indexOf(b);j>=0;j--)if(B[j].st){st=B[j].st;break}
+ $('#stack').innerHTML=(st||[]).map(x=>`<span>${esc(x)}</span>`).join('')}
+
+/* ---------- inspector ---------- */
+const chips=a=>a.length?`<div class="chips">${a.map(m=>{const c=mcode(m);return`<span style="background:${MSG[c][1]}">${esc(MSG[c][0])}</span>`}).join('')}</div>`:'<span class="none">ריק</span>';
+let prevI={};
+function showInsp(i){const s=SS[i];const ss=s.ss;
+ const g={};
+ g.ss=ss?`<div class="kv">${[['agent',ss.agent||'—'],['thread_id',ss.thread_id||'—'],['config',ss.thread_id?`{"configurable": {"thread_id": "${ss.thread_id.slice(0,8)}…"}}`:'—'],['pending_sources',ss.pending?'['+ss.pending.join(', ')+']':'—'],['research_runs',ss.runs??'—'],['src_cb_*',ss.cb?ss.cb.map((v,j)=>`src_cb_${j}=${v?'True':'False'}`).join(' '):'—'],['gathered_sources',ss.gathered==='?'?'? (תלוי ב-thread של הכלי)':ss.gathered?'['+ss.gathered.join(', ')+']':'—'],['feedback_val',ss.feedback?JSON.stringify(ss.feedback):'—']].map(([k,v])=>`<b>${k}</b><span>${esc(v)}</span>`).join('')}</div>`:`<span class="none">${s.dead?'נמחק (restart)':'אין סשן עדיין'}</span>`;
+ const ts=Object.keys(s.ck);
+ g.ck=!s.ckOn?`<span class="none">${s.dead?'נמחק (restart)':'עוד לא נוצר'}</span>`:ts.length?ts.map(t=>{const d=s.ck[t];return`<div class="kv"><b>thread</b><span>${t}${t===s.cur?' (נוכחי)':''}</span><b>next</b><span>${d.next?'("'+(d.next==='after_model'?'HumanInTheLoopMiddleware.after_model':d.next)+'",)':'()'}</span><b>checkpoints</b><span>${d.n}</span></div>${chips(d.m)}`}).join('<hr style="border:0;border-top:1px solid var(--line)">'):'<span class="none">אין מגירות (עוד לא היה invoke)</span>';
+ g.fb=s.fb.length?`<div class="kv">${s.fb.map(b=>`<b>${b}</b><span>${esc(BK[b][0])}</span>`).join('')}</div>`:'<span class="none">ריק</span>';
+ g.llm=chips(s.llm)+(s.llm.includes('Ts')?'<div class="none">Tool·search = תקצירים של 150 תווים בלבד</div>':'')+(s.llm.includes('Te')?'<div class="none">Tool·approve (edited) = תוכן מלא של המקורות שנבחרו בלבד</div>':'');
+ g.env=`<div class="kv">${Object.entries(s.env).map(([k,v])=>`<b>${k}</b><span>${v?esc(v):'(חסר)'}</span>`).join('')}</div>`;
+ const T=[['ss','st.session_state','הלוקר · שורד rerun','var(--svc)'],['ck','checkpointer · MemorySaver','המחברת · לפי thread_id','var(--agent)'],['fb','source_service._FALLBACK_SOURCES','המדף הגלובלי · משותף','var(--bad)'],['llm','מה ה-LLM ראה בקריאה האחרונה','ההקשר','var(--agent)'],['env','.env → config.settings','הכספת','var(--cfg)']];
+ $('#insp').innerHTML=T.map(([k,t,sub,c])=>`<div class="ig ${prevI[k]!==undefined&&prevI[k]!==g[k]?'chg':''}"><h3><i style="background:${c}"></i><span class="m" style="font-size:13px">${t}</span><small>${sub}</small></h3>${g[k]}</div>`).join('');
+ prevI=g}
+
+/* ---------- engine ---------- */
+const bidi=t=>String(t).split(/([A-Za-z_@.][\w.()\[\]=→\-:'",*@]*(?:\s+[A-Za-z_→(][\w.()\[\]=→\-:'",*@]*)*)/).map((p,i)=>i%2?`<bdi>${esc(p)}</bdi>`:esc(p)).join('');
+const svg=$('#stage');let scene='',bi=-1,tms=0,playing=!RM,spd=1,last=0,cam=[0,0,1000,640],camFrom=null;
+function focusBox(b){if(b.cam)return b.cam;const ids=[...(b.hl||[])];(b.pk||[]).forEach(p=>ids.push(p[0],p[1]));(b.say||[]).forEach(p=>ids.push(p[0]));(b.ln||[]).forEach(p=>ids.push(p[0],p[1]));
+ const bs=ids.map(i=>A[i]).filter(Boolean);if(!bs.length||b.s==='trade')return[0,0,1000,640];
+ let x0=Math.min(...bs.map(a=>a.x)),y0=Math.min(...bs.map(a=>a.y)),x1=Math.max(...bs.map(a=>a.x+a.w)),y1=Math.max(...bs.map(a=>a.y+a.h));
+ if(b.say)y0-=70;
+ const px=svg.clientWidth||1000;const minW=clamp(px/1.1,380,1000);
+ let w=Math.max(x1-x0+40,minW),h=Math.max(y1-y0+40,w*.64);w=Math.max(w,h/.64);w=Math.min(w,1000);h=w*.64;
+ if(h>640){h=640;w=1000}
+ let cx=clamp((x0+x1)/2-w/2,0,1000-w),cy=clamp((y0+y1)/2-h/2,0,640-h);return[cx,cy,w,h]}
+function setBeat(i){const b=B[i];
+ if(b.s!==scene){scene=b.s;svg.innerHTML=SC[scene][0]();}
+ const s=SS[i];if(SC[scene][1])SC[scene][1](s,b);
+ svg.classList.toggle('focus',!!(b.hl&&b.hl.length));
+ const on=new Set(b.hl||[]);(b.hl||[]).forEach(h=>{if(h.startsWith('c:'))on.add('f:'+h.slice(2))});
+ svg.querySelectorAll('.ac').forEach(e=>e.classList.toggle('on',on.has(e.id.slice(2))));
+ $('#cap').innerHTML=bidi(b.c);$('#capch').innerHTML=CN[b.ch]+'. '+bidi(CH[b.ch])+' · <bdi>'+(i+1)+'/'+B.length+'</bdi>';
+ document.querySelectorAll('#chaps button').forEach((e,j)=>e.classList.toggle('on',j===b.ch));
+ showCode(b);showStack(b);showInsp(i);
+ camFrom=cam.slice();b._cam=focusBox(b);}
+function render(){let i=B.length-1;for(let j=0;j<B.length;j++)if(tms<START[j]+DUR[j]){i=j;break}
+ if(i!==bi){bi=i;setBeat(i)}
+ const b=B[i];let t=clamp((tms-START[i])/DUR[i],0,1);if(RM)t=1;
+ const k=ease(clamp(t/.3,0,1));cam=camFrom.map((v,j)=>v+(b._cam[j]-v)*k);svg.setAttribute('viewBox',cam.map(v=>v.toFixed(1)).join(' '));
+ const fx=svg.querySelector('#fx');let f='';
+ (b.pk||[]).forEach((p,j,arr)=>{const n=arr.length;const t0=.08+j*(.8/n),t1=t0+.8/n*.95;const q=ease(clamp((t-t0)/(t1-t0),0,1));
+  const[x1,y1]=ctr(p[0]),[x2,y2]=ctr(p[1]);f+=`<path class="guide" d="M${x1} ${y1}L${x2} ${y2}"/>`;if(t>=t0-.02)f+=pill(x1+(x2-x1)*q,y1+(y2-y1)*q,p[2])});
+ if(SC[scene][2])f+=SC[scene][2](b,t,SS[i]);
+ (b.say||[]).forEach(([id,txt,dir])=>{if(t<.12)return;const a=A[id];if(!a)return;f+=`<g opacity="${clamp((t-.12)*6,0,1)}">${bubble(a.x+a.w/2,dir==='down'?a.y+a.h:a.y,txt,dir||'up')}</g>`});
+ fx.innerHTML=f;
+ $('#fill').style.width=(tms/TOTAL*100)+'%';$('#knob').style.left=(tms/TOTAL*100)+'%';
+ $('#scrub').setAttribute('aria-valuenow',Math.round(tms/TOTAL*100));
+ const fm=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};$('#time').textContent=fm(tms)+' / '+fm(TOTAL)}
+function loop(now){if(playing){const dt=Math.min(100,now-(last||now));
+  if(RM){/* step mode: jump a beat when its time is up */tms+=dt*spd;const j=START.findIndex((s,k)=>tms<s+DUR[k]);if(j!==bi&&j>=0)tms=START[j]}else tms+=dt*spd;
+  if(tms>=TOTAL){tms=TOTAL-1;setPlay(false)}render()}last=now;requestAnimationFrame(loop)}
+function setPlay(p){playing=p;$('#ppi').setAttribute('d',p?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4l13 8-13 8z');if(p&&tms>=TOTAL-2)tms=0}
+const go=i=>{i=clamp(i,0,B.length-1);tms=START[i]+(RM?DUR[i]-1:DUR[i]*.97);if(RM)tms=START[i];render()};
+$('#pp').onclick=()=>setPlay(!playing);
+$('#prev').onclick=()=>{setPlay(false);go(bi-(tms-START[bi]>DUR[bi]*.5&&false?0:1))};
+$('#next').onclick=()=>{setPlay(false);go(bi+1)};
+$('#spd').onchange=e=>{spd=+e.target.value};
+const sc=$('#scrub');
+const seek=e=>{const r=sc.getBoundingClientRect();tms=clamp((e.clientX-r.left)/r.width,0,.9999)*TOTAL;render()};
+sc.addEventListener('pointerdown',e=>{sc.setPointerCapture(e.pointerId);seek(e);sc.onpointermove=seek});
+sc.addEventListener('pointerup',()=>{sc.onpointermove=null});
+$('#marks').innerHTML=CH.map((c,j)=>{const i=B.findIndex(b=>b.ch===j);return`<div class="mk" title="${esc(c)}" style="left:${START[i]/TOTAL*100}%"></div>`}).join('');
+$('#chaps').innerHTML=CH.map((c,j)=>`<button data-c="${j}"><b>${CN[j]}</b>${bidi(c)}</button>`).join('');
+$('#chaps').onclick=e=>{const btn=e.target.closest('button');if(!btn)return;const i=B.findIndex(b=>b.ch===+btn.dataset.c);tms=START[i];render()};
+document.addEventListener('keydown',e=>{if(e.target.closest('select'))return;
+ if(e.key===' '||e.key==='k'){e.preventDefault();setPlay(!playing)}
+ else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();setPlay(false);const d=e.key==='ArrowRight'?1:-1;
+  if(e.shiftKey){tms=clamp(tms+d*DUR[bi]/12,0,TOTAL-1);render()}else go(bi+d)}});
+$('#foot').textContent=`נבנה מהקומיט ${D.sha} של המאגר. קוד הספרייה (after_model) הועתק מ-langchain המותקן. הגרסה הישנה של hitl_panel.py נלקחה מ-git (7e42cec^).`;
+new ResizeObserver(()=>{if(bi>=0){B[bi]._cam=focusBox(B[bi]);camFrom=B[bi]._cam.slice();render()}}).observe(svg);
+tms=0;render();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
