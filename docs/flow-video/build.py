@@ -2,7 +2,8 @@
 
 Every code line shown in the video is read here, from the repository at build
 time (plus one langchain library file and one pre-fix version from git), so
-the code panel never drifts from the real code.
+the code panel never drifts from the real code. narration.md holds the
+spoken transcript, one paragraph per on-screen caption.
 
     python docs/flow-video/build.py
 """
@@ -51,11 +52,19 @@ def main():
     except Exception as exc:  # library not installed: the beats that use it show a note instead
         print("langchain not importable, library excerpt skipped:", exc)
 
+    # Narration (the transcript): "## caption" followed by the spoken paragraph.
+    nar, cap = {}, None
+    for line in (HERE / "narration.md").read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            cap = line[3:].strip()
+        elif cap and line.strip():
+            nar[cap] = (nar.get(cap, "") + " " + line.strip()).strip()
+
     tree = git("ls-files").splitlines()
     sha = git("rev-parse", "--short", "HEAD").strip()
 
     html = (HERE / "template.html").read_text(encoding="utf-8")
-    payload = json.dumps({"files": files, "tree": tree, "sha": sha}, ensure_ascii=False)
+    payload = json.dumps({"files": files, "tree": tree, "sha": sha, "nar": nar}, ensure_ascii=False)
     payload = payload.replace("</", "<\\/")
     html = html.replace("/*__DATA__*/null", payload)
     (HERE / "index.html").write_text(html, encoding="utf-8")
