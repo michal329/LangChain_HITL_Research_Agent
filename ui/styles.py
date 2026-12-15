@@ -2,7 +2,7 @@ import streamlit as st
 
 def inject_custom_css():
     """
-    Injects custom CSS to style the Sage B/C Research Assistant with a premium visual design.
+    Injects custom CSS to style the HITL Research Assistant with a premium visual design.
     """
     st.markdown("""
     <style>

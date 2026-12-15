@@ -6,9 +6,9 @@ logger = get_logger(__name__)
 
 def main():
     """
-    Main entrypoint to run the Sage B/C Research Assistant application.
+    Main entrypoint to run the HITL Research Assistant application.
     """
-    logger.info("Initializing and launching Sage B/C Research Assistant...")
+    logger.info("Initializing and launching HITL Research Assistant...")
     try:
         # Launch Streamlit app.py programmatically
         subprocess.run(["streamlit", "run", "app.py"], check=True)

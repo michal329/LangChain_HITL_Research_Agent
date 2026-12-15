@@ -7,7 +7,7 @@ def render_header(is_interrupted: bool, messages: list):
     col_title, col_status = st.columns([0.8, 0.2])
     
     with col_title:
-        st.markdown("<h1 class='main-title'>Sage B/C Research Assistant</h1>", unsafe_allow_html=True)
+        st.markdown("<h1 class='main-title'>HITL Research Assistant</h1>", unsafe_allow_html=True)
         st.markdown("<p class='subtitle'>A premium Human-in-the-Loop web research tool</p>", unsafe_allow_html=True)
         
     with col_status:

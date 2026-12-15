@@ -9,7 +9,7 @@ def render_sidebar():
     with st.sidebar:
         st.markdown("""
         <div style="text-align: center; padding: 1rem 0;">
-            <h2 style="font-weight: 700; color: #6C63FF; margin-bottom: 0;">Sage B/C</h2>
+            <h2 style="font-weight: 700; color: #6C63FF; margin-bottom: 0;">HITL Research</h2>
             <p style="font-size: 0.9rem; opacity: 0.8;">Research Assistant</p>
         </div>
         """, unsafe_allow_html=True)

@@ -12,7 +12,7 @@ logger = get_logger(__name__)
 
 def create_info_gathering_agent():
     """
-    Creates and returns the Stage B/C Information Gathering Agent.
+    Creates and returns the research agent: search and approve tools, memory, and human-in-the-loop approval.
     It integrates Groq (LLM), custom tools, memory, and Human-in-the-loop.
     """
     groq_api_key = settings.GROQ_API_KEY

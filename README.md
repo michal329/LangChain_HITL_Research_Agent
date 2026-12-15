@@ -48,6 +48,16 @@ graph TD
 
 ---
 
+## 🧭 How It Was Built
+
+The project grew in stages, each kept in the Git history:
+
+1. **Stage A: MVP.** A single `agent.py` with LangChain's built-in Tavily tool and a prompt that told the agent to stop and list its sources. A prompt is a request, not a guarantee: nothing paused the run or waited for a reply.
+2. **Stage B: memory and enforced approval.** A custom `search` tool (a short brief for the LLM, full content cached for the reviewer), an `approve` tool, the HITL middleware that interrupts on it, and a `MemorySaver` checkpointer so a paused run can resume on the same thread.
+3. **Stage C: UI and layers.** A Streamlit review board, and the code split into UI, services and tools so the approval logic can be tested without Streamlit. Then tests, CI and Docker.
+
+---
+
 ## 🛠️ Project Structure
 
 ```bash
