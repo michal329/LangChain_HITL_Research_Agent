@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>סרטון קצר: סוכן המחקר מקצה לקצה</title>
+<style>
+:root{--bg:#120d0b;--fg:#f6efe9;--mut:#b8a59a;--acc:#ff4a1c;--card:#1f1714;--line:#3a2c26}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,"Segoe UI",Arial,sans-serif;line-height:1.5}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:clamp(24px,3.2vw,36px);margin:0 0 4px}h1 b{color:var(--acc)}
+.sub{color:var(--mut);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+video{width:100%;border-radius:14px;background:#000;display:block;box-shadow:0 30px 60px -30px #000}
+.chap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.chap h2,.trs h2{font-size:15px;color:var(--mut);margin:4px 8px 8px;font-weight:600}
+.chap button{display:flex;gap:10px;width:100%;text-align:right;background:none;border:0;color:var(--fg);font:inherit;padding:7px 8px;border-radius:8px;cursor:pointer}
+.chap button:hover{background:#2a201c}.chap button.on{background:#3a1d12;color:#fff}
+.chap i{font-style:normal;font-family:ui-monospace,monospace;color:var(--acc);min-width:40px;direction:ltr;text-align:left}
+.trs{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.trs h3{font-size:17px;margin:16px 0 4px;color:#ffb59a}.trs p{margin:0}
+.trs span{cursor:pointer;border-radius:4px;transition:background .2s}.trs span.on{background:#4a2414}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.row a,.row button{color:var(--fg);background:#2a201c;border:1px solid var(--line);border-radius:99px;padding:6px 14px;text-decoration:none;font:inherit;font-size:14px;cursor:pointer}
+</style></head><body><main>
+<h1>סוכן מחקר עם <b>אדם בלולאה</b>: מקצה לקצה</h1>
+<p class="sub">סרטון של כ-<span id="len"></span> דקות, בשפה פשוטה: מה האפליקציה עושה, הטכנולוגיות, המושגים, הארכיטקטורה ומבנה הקוד.</p>
+<div class="grid">
+ <div><video id="v" controls preload="metadata" playsinline src="video.mp4"><track kind="subtitles" srclang="he" label="עברית" src="subtitles.he.vtt"></video>
+  </div>
+ <nav class="chap"><h2>פרקים</h2><div id="ch"></div></nav>
+</div>
+<section class="trs"><h2>התמליל המלא (לחיצה על משפט קופצת אליו)</h2><div id="tr"></div></section>
+</main>
+<script>
+const TL=/*__TL__*/null;
+const v=document.getElementById('v'),mm=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+document.getElementById('len').textContent=Math.round(TL.total/60);
+const ch=document.getElementById('ch'),tr=document.getElementById('tr');
+TL.scenes.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML=`<i>${mm(s.start)}</i><span>${s.title}</span>`;b.onclick=()=>{v.currentTime=s.start+.01;v.play()};ch.appendChild(b);
+ const h=document.createElement('h3');h.textContent=`${String(i).padStart(2,'0')} · ${s.title}`;tr.appendChild(h);const p=document.createElement('p');
+ s.cues.forEach(c=>{const sp=document.createElement('span');sp.textContent=c.text+' ';sp.dataset.t=c.t;sp.onclick=()=>{v.currentTime=c.t+.01;v.play()};p.appendChild(sp)});tr.appendChild(p)});
+const btns=[...ch.children],spans=[...tr.querySelectorAll('span')];
+v.addEventListener('timeupdate',()=>{const t=v.currentTime;let si=0;TL.scenes.forEach((s,i)=>{if(t>=s.start)si=i});btns.forEach((b,i)=>b.classList.toggle('on',i===si));
+ let k=-1;spans.forEach((s,i)=>{if(t>=+s.dataset.t)k=i});spans.forEach((s,i)=>s.classList.toggle('on',i===k))});
+</script></body></html>

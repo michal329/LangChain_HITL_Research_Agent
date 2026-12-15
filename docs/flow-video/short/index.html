@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>סרטון קצר: סוכן המחקר מקצה לקצה</title>
+<style>
+:root{--bg:#120d0b;--fg:#f6efe9;--mut:#b8a59a;--acc:#ff4a1c;--card:#1f1714;--line:#3a2c26}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,"Segoe UI",Arial,sans-serif;line-height:1.5}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:clamp(24px,3.2vw,36px);margin:0 0 4px}h1 b{color:var(--acc)}
+.sub{color:var(--mut);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+video{width:100%;border-radius:14px;background:#000;display:block;box-shadow:0 30px 60px -30px #000}
+.chap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.chap h2,.trs h2{font-size:15px;color:var(--mut);margin:4px 8px 8px;font-weight:600}
+.chap button{display:flex;gap:10px;width:100%;text-align:right;background:none;border:0;color:var(--fg);font:inherit;padding:7px 8px;border-radius:8px;cursor:pointer}
+.chap button:hover{background:#2a201c}.chap button.on{background:#3a1d12;color:#fff}
+.chap i{font-style:normal;font-family:ui-monospace,monospace;color:var(--acc);min-width:40px;direction:ltr;text-align:left}
+.trs{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.trs h3{font-size:17px;margin:16px 0 4px;color:#ffb59a}.trs p{margin:0}
+.trs span{cursor:pointer;border-radius:4px;transition:background .2s}.trs span.on{background:#4a2414}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.row a,.row button{color:var(--fg);background:#2a201c;border:1px solid var(--line);border-radius:99px;padding:6px 14px;text-decoration:none;font:inherit;font-size:14px;cursor:pointer}
+</style></head><body><main>
+<h1>סוכן מחקר עם <b>אדם בלולאה</b>: מקצה לקצה</h1>
+<p class="sub">סרטון של כ-<span id="len"></span> דקות, בשפה פשוטה: מה האפליקציה עושה, הטכנולוגיות, המושגים, הארכיטקטורה ומבנה הקוד.</p>
+<div class="grid">
+ <div><video id="v" controls preload="metadata" playsinline src="video.mp4"><track kind="subtitles" srclang="he" label="עברית" src="subtitles.he.vtt"></video>
+  </div>
+ <nav class="chap"><h2>פרקים</h2><div id="ch"></div></nav>
+</div>
+<section class="trs"><h2>התמליל המלא (לחיצה על משפט קופצת אליו)</h2><div id="tr"></div></section>
+</main>
+<script>
+const TL={
+ "voice": "he-IL-HilaNeural",
+ "total": 507.972,
+ "scenes": [
+  {
+   "id": "hook",
+   "title": "סוכן מחקר שמחכה לאישור",
+   "start": 0.0,
+   "end": 31.236,
+   "cues": [
+    {
+     "t": 0.0,
+     "d": 6.168,
+     "text": "דמיינו שאתם מבקשים מבינה מלאכותית לחקור נושא, והיא מחזירה סיכום יפה עם מקורות."
+    },
+    {
+     "t": 6.618,
+     "d": 6.096,
+     "text": "הבעיה: לפעמים המקורות חלשים, לא רלוונטיים, או פשוט לא קיימים."
+    },
+    {
+     "t": 13.164,
+     "d": 7.92,
+     "text": "הפרויקט הזה פותר את זה בדרך פשוטה: הסוכן מחפש, אבל אדם מאשר את המקורות לפני שנכתבת מילה אחת של סיכום."
+    },
+    {
+     "t": 21.534,
+     "d": 8.352,
+     "text": "בכמה דקות נעבור על הכול: מה האפליקציה עושה, באילו טכנולוגיות היא בנויה, המושגים החשובים, והקוד עצמו."
+    }
+   ]
+  },
+  {
+   "id": "app",
+   "title": "מה האפליקציה עושה",
+   "start": 31.236,
+   "end": 67.194,
+   "cues": [
+    {
+     "t": 31.236,
+     "d": 7.224,
+     "text": "ככה זה נראה למשתמש. כותבים נושא בצ'אט, למשל: סוללות מצב מוצק."
+    },
+    {
+     "t": 38.91,
+     "d": 4.368,
+     "text": "הסוכן יוצא לחפש ברשת, ומביא כמה מקורות."
+    },
+    {
+     "t": 43.728,
+     "d": 8.664,
+     "text": "ואז הוא עוצר. על המסך מופיע לוח בדיקה: כל מקור עם כותרת, קישור ותוכן, ותיבת סימון לידו."
+    },
+    {
+     "t": 52.842,
+     "d": 7.536,
+     "text": "אפשר לסמן את המקורות הטובים וללחוץ אישור, או לדחות ולכתוב משוב, כמו: תביא מאמרים מדעיים."
+    },
+    {
+     "t": 60.828,
+     "d": 5.016,
+     "text": "אחרי אישור, הסוכן כותב סיכום, רק מהמקורות שנבחרו."
+    }
+   ]
+  },
+  {
+   "id": "stack",
+   "title": "הטכנולוגיות",
+   "start": 67.194,
+   "end": 105.018,
+   "cues": [
+    {
+     "t": 67.194,
+     "d": 3.024,
+     "text": "מאחורי הקלעים יש כמה שחקנים."
+    },
+    {
+     "t": 70.668,
+     "d": 4.896,
+     "text": "Streamlit הוא הממשק: ספריית פייתון שהופכת סקריפט לאתר."
+    },
+    {
+     "t": 76.014,
+     "d": 5.568,
+     "text": "המוח הוא מודל השפה Llama, שרץ בשירות הענן Groq, שמהיר מאוד."
+    },
+    {
+     "t": 82.032,
+     "d": 6.624,
+     "text": "את החיפוש ברשת עושה Tavily, שירות חיפוש שמחזיר תוצאות נקיות, מוכנות למודל שפה."
+    },
+    {
+     "t": 89.106,
+     "d": 6.672,
+     "text": "ומה שמחבר את כולם הם LangChain ו-LangGraph: הספריות שבונות את הסוכן ומריצות אותו."
+    },
+    {
+     "t": 96.228,
+     "d": 7.44,
+     "text": "מסביב: pytest לבדיקות, Docker לאריזה, ו-GitHub Actions שבודק כל שינוי אוטומטית."
+    }
+   ]
+  },
+  {
+   "id": "agent",
+   "title": "מושג ראשון: סוכן וכלים",
+   "start": 105.018,
+   "end": 148.194,
+   "cues": [
+    {
+     "t": 105.018,
+     "d": 3.336,
+     "text": "מושג ראשון: מה זה בעצם סוכן?"
+    },
+    {
+     "t": 108.804,
+     "d": 7.2,
+     "text": "מודל שפה יודע לעשות דבר אחד: לכתוב טקסט. הוא לא גולש ברשת ולא מריץ קוד."
+    },
+    {
+     "t": 116.454,
+     "d": 7.8,
+     "text": "אז נותנים לו כלים. כשהוא צריך כלי, הוא ממלא טופס קטן: שם הכלי, והפרמטרים."
+    },
+    {
+     "t": 124.704,
+     "d": 6.024,
+     "text": "הקוד שלנו קורא את הטופס, מפעיל את הכלי באמת, ומחזיר למודל את התוצאה."
+    },
+    {
+     "t": 131.178,
+     "d": 8.472,
+     "text": "וזו כל הלולאה: לחשוב, להפעיל כלי, לקרוא את התוצאה, ולחשוב שוב. לזה קוראים סוכן."
+    },
+    {
+     "t": 140.1,
+     "d": 6.744,
+     "text": "בפרויקט יש שני כלים: search לחיפוש, ו-approve, שמגיש את המקורות לאישור."
+    }
+   ]
+  },
+  {
+   "id": "graph",
+   "title": "מושג שני: הגרף",
+   "start": 148.194,
+   "end": 187.248,
+   "cues": [
+    {
+     "t": 148.194,
+     "d": 6.0,
+     "text": "מושג שני: LangGraph מריץ את הסוכן כגרף, וקל לדמיין אותו כקו רכבת."
+    },
+    {
+     "t": 154.644,
+     "d": 6.6,
+     "text": "כל תחנה היא שלב בקוד: בתחנת model המודל חושב, ובתחנת tools מופעלים הכלים."
+    },
+    {
+     "t": 161.694,
+     "d": 9.288,
+     "text": "המסילות קובעות מה בא אחרי מה. אם המודל ביקש כלי, נוסעים לתחנת הכלים. אם לא, מגיעים לסוף."
+    },
+    {
+     "t": 171.432,
+     "d": 7.296,
+     "text": "ובין התחנות נוסעת מזוודה, שנקראת state. בתוכה כל הודעות השיחה, מההתחלה."
+    },
+    {
+     "t": 179.178,
+     "d": 6.72,
+     "text": "ויש עוד תחנה אחת, חשובה במיוחד: השומר. נגיע אליו עוד רגע."
+    }
+   ]
+  },
+  {
+   "id": "pause",
+   "title": "מושג שלישי: לעצור ולהמשיך",
+   "start": 187.248,
+   "end": 235.512,
+   "cues": [
+    {
+     "t": 187.248,
+     "d": 8.088,
+     "text": "מושג שלישי, והחשוב ביותר: איך תוכנה עוצרת באמצע, מחכה לאדם, וממשיכה בדיוק מאותה נקודה?"
+    },
+    {
+     "t": 195.786,
+     "d": 7.2,
+     "text": "אחרי כל תחנה, צלם מצלם את המזוודה ושומר את התמונה. זה ה-checkpointer."
+    },
+    {
+     "t": 203.436,
+     "d": 6.552,
+     "text": "כל שיחה מקבלת מזהה משלה, thread_id, והתמונות שלה נשמרות במגירה עם השם הזה."
+    },
+    {
+     "t": 210.438,
+     "d": 8.424,
+     "text": "השומר בודק כל בקשה לכלי. כשהמודל מבקש approve, השומר מרים תמרור עצור: interrupt."
+    },
+    {
+     "t": 219.312,
+     "d": 4.728,
+     "text": "הרכבת נעצרת, והתמונה האחרונה נשמרת במגירה."
+    },
+    {
+     "t": 224.49,
+     "d": 9.672,
+     "text": "כשהאדם מחליט, שולחים כרטיס המשך, Command עם resume, ובו ההחלטה. התמונה משוחזרת, והרכבת ממשיכה."
+    }
+   ]
+  },
+  {
+   "id": "arch",
+   "title": "הארכיטקטורה ומבנה הקוד",
+   "start": 235.512,
+   "end": 285.168,
+   "cues": [
+    {
+     "t": 235.512,
+     "d": 7.464,
+     "text": "עכשיו לקוד. הוא בנוי בשכבות, כמו בניין, וכל קומה מדברת רק עם הקומות שמתחתיה."
+    },
+    {
+     "t": 243.426,
+     "d": 4.896,
+     "text": "למעלה, app.py: הדף עצמו, שמנצח על הכול."
+    },
+    {
+     "t": 248.772,
+     "d": 4.464,
+     "text": "מתחתיו תיקיית ui: רכיבים שרק מציירים את המסך."
+    },
+    {
+     "t": 253.686,
+     "d": 10.464,
+     "text": "אחר כך services: הפקידים. שם יושבת הלוגיקה: זיכרון הדף, השיחה עם הסוכן, החלטות האישור, ושמירת המקורות."
+    },
+    {
+     "t": 264.6,
+     "d": 10.848,
+     "text": "מתחת: agents ו-middleware, שבונים את הסוכן ואת השומר. ואז tools, הכלים, ובתחתית config, המפתחות."
+    },
+    {
+     "t": 275.898,
+     "d": 7.92,
+     "text": "היתרון: כל שכבה נבדקת לבד. לכן עשרים ושתיים הבדיקות רצות בלי Streamlit ובלי מפתחות."
+    }
+   ]
+  },
+  {
+   "id": "flow",
+   "title": "מקצה לקצה: משאלה ועד עצירה",
+   "start": 285.168,
+   "end": 328.014,
+   "cues": [
+    {
+     "t": 285.168,
+     "d": 3.864,
+     "text": "בואו נעקוב אחרי שאלה אחת, מתחילתה."
+    },
+    {
+     "t": 289.482,
+     "d": 8.784,
+     "text": "המשתמש שולח נושא. רכיב הצ'אט מעביר אותו ל-chat_service, שקורא ל-invoke: הרכבת יוצאת."
+    },
+    {
+     "t": 298.716,
+     "d": 6.6,
+     "text": "המודל מבקש לחפש. השומר בודק: search מותר, אז הוא עובר."
+    },
+    {
+     "t": 305.766,
+     "d": 10.512,
+     "text": "הכלי פונה ל-Tavily ומקבל שלושה מקורות. התוכן המלא נשמר בצד, במטמון, ולמודל נשלח רק תקציר של מאה וחמישים תווים."
+    },
+    {
+     "t": 316.728,
+     "d": 9.936,
+     "text": "המודל מקבץ את המקורות ומבקש approve. השומר: עצור. נשמרת תמונה, ו-invoke חוזר לממשק."
+    }
+   ]
+  },
+  {
+   "id": "rerun",
+   "title": "Streamlit: הדף שמתחיל מחדש",
+   "start": 328.014,
+   "end": 355.8,
+   "cues": [
+    {
+     "t": 328.014,
+     "d": 6.36,
+     "text": "כאן נכנס טריק של Streamlit: בכל לחיצה, כל הסקריפט רץ מחדש מהשורה הראשונה."
+    },
+    {
+     "t": 334.824,
+     "d": 10.992,
+     "text": "אז איך לא שוכחים כלום? בעזרת session_state: לוקר שנשאר בין הרצות. בו שמורים הסוכן, מזהה השיחה, והמקורות הממתינים."
+    },
+    {
+     "t": 346.266,
+     "d": 8.184,
+     "text": "בהרצה החדשה הדף שואל: הסוכן עצור? התשובה כן, אז במקום תיבת צ'אט מוצג לוח הבדיקה."
+    }
+   ]
+  },
+  {
+   "id": "approve",
+   "title": "מסלול האישור",
+   "start": 355.8,
+   "end": 387.828,
+   "cues": [
+    {
+     "t": 355.8,
+     "d": 4.104,
+     "text": "המשתמש בוחר שניים מתוך שלושה, ולוחץ אישור."
+    },
+    {
+     "t": 360.354,
+     "d": 8.808,
+     "text": "הקוד בונה החלטה מסוג edit: הוא מחליף את מה שהמודל רצה להגיש, ושם במקומו רק את שני המקורות שנבחרו, עם התוכן המלא."
+    },
+    {
+     "t": 369.612,
+     "d": 8.208,
+     "text": "הכרטיס נשלח. הגרף משחזר את התמונה, approve רץ עם המקורות שנבחרו, והמודל כותב סיכום."
+    },
+    {
+     "t": 378.27,
+     "d": 8.208,
+     "text": "והמקור השלישי? הוא לא מגיע למודל בכלל. זו הבטחה של הקוד, לא רק בקשה מהמודל."
+    }
+   ]
+  },
+  {
+   "id": "reject",
+   "title": "מסלול הדחייה, ובאג אחד",
+   "start": 387.828,
+   "end": 429.018,
+   "cues": [
+    {
+     "t": 387.828,
+     "d": 5.208,
+     "text": "ומה אם המקורות לא טובים? המשתמש דוחה וכותב משוב."
+    },
+    {
+     "t": 393.486,
+     "d": 7.224,
+     "text": "השומר לא מריץ את approve. הוא מחזיר למודל הודעה: המשתמש דחה, וזו הסיבה."
+    },
+    {
+     "t": 401.16,
+     "d": 7.776,
+     "text": "המודל מחפש שוב לפי המשוב, ועוצר שוב לבדיקה. הלולאה נמשכת עד שהאדם מרוצה."
+    },
+    {
+     "t": 409.386,
+     "d": 13.608,
+     "text": "כאן היה באג מעניין: החיפוש החדש קורה כבר בתוך ההמשך. בגרסה הראשונה הקוד ניקה את המטמון רק אחרי ההמשך, ומחק בדיוק את התוצאות החדשות. הלוח נשאר ריק."
+    },
+    {
+     "t": 423.444,
+     "d": 4.224,
+     "text": "התיקון: קודם לנקות, ואז להמשיך."
+    }
+   ]
+  },
+  {
+   "id": "built",
+   "title": "איך הפרויקט נבנה",
+   "start": 429.018,
+   "end": 457.302,
+   "cues": [
+    {
+     "t": 429.018,
+     "d": 2.616,
+     "text": "הפרויקט נבנה בשלבים."
+    },
+    {
+     "t": 432.084,
+     "d": 6.888,
+     "text": "קודם סוכן פשוט: מודל וחיפוש. אחר כך נוספו האישור האנושי והזיכרון."
+    },
+    {
+     "t": 439.422,
+     "d": 7.992,
+     "text": "אחר כך הקוד פורק לשכבות, ונכתבו בדיקות שמחליפות את Groq ואת Tavily בתחליפים, כך שהן רצות מהר ובחינם."
+    },
+    {
+     "t": 447.864,
+     "d": 8.088,
+     "text": "בסוף נוספו Docker ו-GitHub Actions: בכל שינוי רובוט מריץ את הבדיקות, בונה את הקונטיינר ובודק שהשרת עולה."
+    }
+   ]
+  },
+  {
+   "id": "trade",
+   "title": "פשרות ונקודות לשיפור",
+   "start": 457.302,
+   "end": 488.706,
+   "cues": [
+    {
+     "t": 457.302,
+     "d": 3.144,
+     "text": "כמה החלטות, ומה הן עולות."
+    },
+    {
+     "t": 460.896,
+     "d": 9.48,
+     "text": "הזיכרון נשמר ב-RAM: פשוט ומהיר, אבל נמחק כשהשרת מופעל מחדש. בפרודקשן כדאי לעבור ל-Postgres."
+    },
+    {
+     "t": 470.826,
+     "d": 6.072,
+     "text": "המטמון של המקורות גלובלי, אז שני משתמשים בו זמנית עלולים לראות זה את המקורות של זה."
+    },
+    {
+     "t": 477.348,
+     "d": 10.008,
+     "text": "ושום דבר בקוד לא מכריח את המודל לקרוא ל-approve. אם ידלג, לא תהיה עצירה. אפשר לחייב את זה בגרף עצמו."
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "title": "בשורה אחת",
+   "start": 488.706,
+   "end": 507.972,
+   "cues": [
+    {
+     "t": 488.706,
+     "d": 8.328,
+     "text": "אז בשורה אחת: מודל שפה עם כלים, שרץ כגרף, נעצר לאישור אנושי, ונשמר כדי להמשיך מאותה נקודה."
+    },
+    {
+     "t": 497.484,
+     "d": 6.576,
+     "text": "Streamlit מציג, השירותים מחליטים, LangGraph מריץ, והאדם נשאר בשליטה."
+    },
+    {
+     "t": 504.51,
+     "d": 2.112,
+     "text": "תודה שצפיתם."
+    }
+   ]
+  }
+ ]
+};
+const v=document.getElementById('v'),mm=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+document.getElementById('len').textContent=Math.round(TL.total/60);
+const ch=document.getElementById('ch'),tr=document.getElementById('tr');
+TL.scenes.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML=`<i>${mm(s.start)}</i><span>${s.title}</span>`;b.onclick=()=>{v.currentTime=s.start+.01;v.play()};ch.appendChild(b);
+ const h=document.createElement('h3');h.textContent=`${String(i).padStart(2,'0')} · ${s.title}`;tr.appendChild(h);const p=document.createElement('p');
+ s.cues.forEach(c=>{const sp=document.createElement('span');sp.textContent=c.text+' ';sp.dataset.t=c.t;sp.onclick=()=>{v.currentTime=c.t+.01;v.play()};p.appendChild(sp)});tr.appendChild(p)});
+const btns=[...ch.children],spans=[...tr.querySelectorAll('span')];
+v.addEventListener('timeupdate',()=>{const t=v.currentTime;let si=0;TL.scenes.forEach((s,i)=>{if(t>=s.start)si=i});btns.forEach((b,i)=>b.classList.toggle('on',i===si));
+ let k=-1;spans.forEach((s,i)=>{if(t>=+s.dataset.t)k=i});spans.forEach((s,i)=>s.classList.toggle('on',i===k))});
+</script></body></html>

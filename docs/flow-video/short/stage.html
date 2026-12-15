@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<title>stage</title>
+<style>
+/*__FONTS__*/
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000}
+#v{position:relative;width:1280px;height:720px;overflow:hidden;font-family:R,sans-serif;color:#f6efe9;
+  background:radial-gradient(1200px 700px at 60% 35%,#3a2a22 0%,#1c1411 55%,#0c0807 100%)}
+#v:before{content:"";position:absolute;inset:0;opacity:.07;
+  background-image:radial-gradient(#fff 1px,transparent 1.2px);background-size:28px 28px}
+.scene{position:absolute;inset:0;display:none}
+.a,.b{position:absolute}
+svg.full{position:absolute;inset:0;width:1280px;height:720px;overflow:visible}
+svg.full *{transform-box:fill-box;transform-origin:center}
+.m{font-family:JB,monospace;direction:ltr;unicode-bidi:isolate}
+.card{border-radius:18px;background:linear-gradient(165deg,#fffdfb 0%,#f1ebe5 100%);color:#1f1714;
+  box-shadow:0 24px 50px -18px rgba(0,0,0,.75),0 2px 0 rgba(255,255,255,.7) inset,0 -3px 0 rgba(0,0,0,.08) inset}
+.dark{border-radius:18px;background:linear-gradient(165deg,#3b2d27,#221915);border:1px solid #4d3b33;
+  box-shadow:0 24px 50px -18px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.08) inset}
+.h1{font-size:54px;font-weight:800;letter-spacing:-.5px;text-align:center;line-height:1.15}
+.h2{font-size:34px;font-weight:700;text-align:center}
+.lbl{font-size:22px;font-weight:700}
+.sm{font-size:17px;color:#6b5d56}
+.acc{color:#ff5a2a}
+.pill{display:inline-block;border-radius:99px;padding:6px 16px;font-size:18px;font-weight:700}
+.chip{border-radius:12px;padding:8px 14px;font-size:18px;font-weight:600;background:#fff;color:#2a201c;box-shadow:0 8px 18px -8px rgba(0,0,0,.5)}
+.ctr{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center}
+.row{display:flex;align-items:center;gap:12px}
+.hl{filter:drop-shadow(0 0 calc(var(--h,0)*22px) rgba(255,110,60,calc(var(--h,0)*.9)))}
+#chap{position:absolute;top:26px;right:40px;display:flex;align-items:center;gap:14px;font-size:21px;font-weight:600;color:#e9d9cf}
+#chap b{font-family:JB;font-weight:700;color:#fff;background:linear-gradient(160deg,#ff7a4a,#e33a10);border-radius:10px;padding:3px 10px;font-size:18px;box-shadow:0 6px 16px -6px #ff4a1c}
+#sub{position:absolute;left:110px;right:110px;bottom:46px;text-align:center;font-size:29px;font-weight:500;line-height:1.38;
+  color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.9)}
+#sub span{background:rgba(10,6,5,.72);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:3px 14px;border-radius:10px}
+#bar{position:absolute;left:40px;right:40px;bottom:18px;height:5px;display:flex;gap:4px;direction:ltr}
+#bar i{display:block;height:100%;border-radius:3px;background:#3a2c26;position:relative;overflow:hidden}
+#bar i u{position:absolute;inset:0;background:linear-gradient(90deg,#ff7a4a,#ff4a1c);transform-origin:left;}
+#logo{position:absolute;top:26px;left:40px;font-size:16px;color:#a8958a;font-weight:500;display:flex;gap:8px;align-items:center}
+</style></head><body>
+<div id="v">
+ <svg width="0" height="0" style="position:absolute"><defs>
+  <linearGradient id="gV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9466"/><stop offset="1" stop-color="#e0330c"/></linearGradient>
+  <linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7aa6ff"/><stop offset="1" stop-color="#2c59c9"/></linearGradient>
+  <linearGradient id="gT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#37d3c4"/><stop offset="1" stop-color="#087474"/></linearGradient>
+  <linearGradient id="gM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ea62da"/><stop offset="1" stop-color="#83108a"/></linearGradient>
+  <linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcb5c"/><stop offset="1" stop-color="#c97200"/></linearGradient>
+  <linearGradient id="gG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3c8cf"/><stop offset="1" stop-color="#5d636b"/></linearGradient>
+  <linearGradient id="gGr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fe08a"/><stop offset="1" stop-color="#148a43"/></linearGradient>
+  <linearGradient id="gR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#b3121c"/></linearGradient>
+  <linearGradient id="gW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e5ddd6"/></linearGradient>
+  <linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3a33"/><stop offset="1" stop-color="#1e1613"/></linearGradient>
+  <radialGradient id="gGlow"><stop offset="0" stop-color="#ffb08a" stop-opacity=".9"/><stop offset="1" stop-color="#ff4a1c" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gShine" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity=".55"/></filter>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <marker id="ar" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffb59a"/></marker>
+  <marker id="arw" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e9dcd4"/></marker>
+ </defs></svg>
+ <div id="scenes"></div>
+ <div id="logo"></div>
+ <div id="chap"><b></b><span></span></div>
+ <div id="sub"></div>
+ <div id="bar"></div>
+</div>
+<script>
+const TL=/*__TL__*/null;
+const GAP=0.45;
+// ---------- helpers that write markup ----------
+const COL={V:'#ff4a1c',B:'#3b6fd8',T:'#0e8a8a',M:'#b5179e',A:'#d98e04',G:'#7a7f87',Gr:'#1f9d55',R:'#d22'};
+// anim attribute: in at cue c (or "c@word"), extra delay d, effect fx, out at cue o
+const A=(c,fx='up',d=0,o)=>` data-in="${c}" data-d="${d}" data-fx="${fx}"`+(o!==undefined?` data-out="${o}"`:'');
+const B=(x,y,w,h,inner,cls='',an='',st='')=>`<div class="b ${cls}" style="left:${x}px;top:${y}px;${w?`width:${w}px;`:''}${h?`height:${h}px;`:''}${st}"${an}>${inner}</div>`;
+// centered box
+const C=(cx,cy,w,h,inner,cls='',an='',st='')=>B(cx-w/2,cy-h/2,w,h,inner,cls,an,st);
+// icon in a glossy disc
+const disc=(g,icon,s=84)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100" style="overflow:visible"><circle cx="50" cy="54" r="44" fill="rgba(0,0,0,.35)" filter="url(#sh)"/><circle cx="50" cy="50" r="44" fill="url(#${g})"/><circle cx="50" cy="50" r="44" fill="url(#gShine)"/><circle cx="50" cy="50" r="43" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/><g transform="translate(26 26) scale(1)" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">${I[icon]}</g></svg>`;
+// 48x48 line icons (stroke white by default)
+const I={
+ search:'<circle cx="20" cy="20" r="12"/><path d="M29 29l12 12"/>',
+ gear:'<circle cx="24" cy="24" r="7"/><path d="M24 4v7M24 37v7M4 24h7M37 24h7M10 10l5 5M33 33l5 5M38 10l-5 5M15 33l-5 5"/>',
+ shield:'<path d="M24 4l16 6v12c0 11-7 18-16 22C15 40 8 33 8 22V10z"/><path d="M17 24l5 5 9-10"/>',
+ camera:'<rect x="5" y="14" width="38" height="26" rx="5"/><circle cx="24" cy="27" r="8"/><path d="M17 14l3-6h8l3 6"/>',
+ doc:'<path d="M12 4h17l9 9v31H12z"/><path d="M29 4v9h9M18 22h14M18 29h14M18 36h9"/>',
+ cloud:'<path d="M14 38h22a9 9 0 0 0 0-18 12 12 0 0 0-23-2A10 10 0 0 0 14 38z"/>',
+ db:'<ellipse cx="24" cy="11" rx="15" ry="6"/><path d="M9 11v26c0 3.3 6.7 6 15 6s15-2.7 15-6V11M9 24c0 3.3 6.7 6 15 6s15-2.7 15-6"/>',
+ lock:'<rect x="10" y="21" width="28" height="21" rx="4"/><path d="M16 21v-6a8 8 0 0 1 16 0v6"/>',
+ check:'<path d="M9 25l10 10 20-22"/>',
+ x:'<path d="M12 12l24 24M36 12L12 36"/>',
+ win:'<rect x="4" y="8" width="40" height="32" rx="5"/><path d="M4 16h40"/><circle cx="10" cy="12" r=".5"/>',
+ chip:'<rect x="12" y="12" width="24" height="24" rx="4"/><path d="M18 4v8M30 4v8M18 36v8M30 36v8M4 18h8M4 30h8M36 18h8M36 30h8"/><path d="M20 24h8"/>',
+ globe:'<circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c-6 6-6 30 0 36M24 6c6 6 6 30 0 36"/>',
+ bolt:'<path d="M27 4L11 27h12l-3 17 17-24H25z"/>',
+ box:'<path d="M6 16l18-9 18 9v18l-18 9-18-9z"/><path d="M6 16l18 9 18-9M24 25v18"/>',
+ flask:'<path d="M18 5h12M20 5v13L9 39a3 3 0 0 0 3 4h24a3 3 0 0 0 3-4L28 18V5"/><path d="M14 31h20"/>',
+ loop:'<path d="M38 20a15 15 0 0 0-27-5M10 28a15 15 0 0 0 27 5"/><path d="M11 7v8h8M37 41v-8h-8"/>',
+ person:'<circle cx="24" cy="15" r="8"/><path d="M8 43c1-10 8-15 16-15s15 5 16 15"/>',
+ users:'<circle cx="17" cy="16" r="6.5"/><circle cx="33" cy="16" r="6.5"/><path d="M4 40c1-8 6-12 13-12s12 4 13 12M30 28c6 0 12 4 14 12"/>',
+ key:'<circle cx="15" cy="24" r="8"/><path d="M23 24h20M36 24v7M42 24v5"/>',
+ pause:'<path d="M17 10v28M31 10v28"/>',
+ play:'<path d="M15 9l24 15-24 15z"/>',
+ ticket:'<path d="M5 14h38v7a4 4 0 0 0 0 8v7H5v-7a4 4 0 0 0 0-8z"/><path d="M30 14v22" stroke-dasharray="3 4"/>',
+ stamp:'<path d="M18 6h12v12l6 6v6H12v-6l6-6z"/><path d="M9 40h30"/>',
+ trash:'<path d="M8 12h32M18 12V6h12v6M12 12l2 30h20l2-30"/>',
+ code:'<path d="M16 14L6 24l10 10M32 14l10 10-10 10M27 9l-6 30"/>',
+ layers:'<path d="M24 5l19 10-19 10L5 15z"/><path d="M5 24l19 10 19-10M5 33l19 10 19-10"/>',
+ bulb:'<path d="M17 33c0-5-6-8-6-15a13 13 0 0 1 26 0c0 7-6 10-6 15z"/><path d="M18 39h12M20 44h8"/>',
+ link:'<path d="M20 28l8-8M17 22l-5 5a6 6 0 0 0 9 9l5-5M31 26l5-5a6 6 0 0 0-9-9l-5 5"/>',
+ mail:'<rect x="5" y="11" width="38" height="26" rx="4"/><path d="M5 13l19 13 19-13"/>',
+ chat:'<path d="M6 10h36v22H22l-9 8v-8H6z"/><path d="M14 19h20M14 25h12"/>',
+ brain:'<path d="M20 8a7 7 0 0 0-11 6 7 7 0 0 0-2 12 7 7 0 0 0 6 11 7 7 0 0 0 7 3V8zM28 8a7 7 0 0 1 11 6 7 7 0 0 1 2 12 7 7 0 0 1-6 11 7 7 0 0 1-7 3V8z"/>',
+ term:'<rect x="4" y="8" width="40" height="32" rx="5"/><path d="M12 19l6 5-6 5M22 30h12"/>',
+ ram:'<rect x="4" y="14" width="40" height="18" rx="3"/><path d="M10 32v6M18 32v6M26 32v6M34 32v6M10 20h6v6h-6zM21 20h6v6h-6zM32 20h6v6h-6z"/>',
+ git:'<circle cx="14" cy="12" r="5"/><circle cx="14" cy="38" r="5"/><circle cx="34" cy="22" r="5"/><path d="M14 17v16M34 27c0 6-8 7-16 9"/>',
+ flag:'<path d="M10 44V6M10 8h26l-6 8 6 8H10"/>',
+ cursor:'<path d="M10 6l26 16-12 3 7 13-5 3-7-13-9 8z" fill="#fff" stroke="#111" stroke-width="2.5"/>',
+ hand:'<path d="M18 24V9a3 3 0 0 1 6 0v12M24 20v-3a3 3 0 0 1 6 0v5M30 21a3 3 0 0 1 6 0v9c0 8-5 14-13 14-6 0-9-3-12-8l-5-9a3 3 0 0 1 5-3l3 4"/>'
+};
+const ic=(n,s=36,c='#fff',w=4)=>`<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" style="overflow:visible;vertical-align:middle">${I[n]}</svg>`;
+// friendly robot (the agent) – centred at 0,0, ~200 tall
+const robot=(s=1)=>`<svg width="${220*s}" height="${240*s}" viewBox="-110 -120 220 240" style="overflow:visible">
+ <ellipse cx="0" cy="112" rx="70" ry="10" fill="rgba(0,0,0,.45)"/>
+ <g class="float">
+ <line x1="0" y1="-82" x2="0" y2="-104" stroke="#d8c8bf" stroke-width="5"/><circle class="ant" cx="0" cy="-108" r="9" fill="url(#gV)" filter="url(#glow)"/>
+ <rect x="-78" y="-84" width="156" height="112" rx="34" fill="url(#gV)" filter="url(#sh)"/>
+ <rect x="-78" y="-84" width="156" height="112" rx="34" fill="url(#gShine)"/>
+ <rect x="-60" y="-62" width="120" height="66" rx="22" fill="#1d1411"/>
+ <g class="eyes"><ellipse cx="-24" cy="-29" rx="10" ry="12" fill="#6ff2ff" filter="url(#glow)"/><ellipse cx="24" cy="-29" rx="10" ry="12" fill="#6ff2ff" filter="url(#glow)"/></g>
+ <path d="M-14 -6q14 9 28 0" stroke="#6ff2ff" stroke-width="4" fill="none" stroke-linecap="round"/>
+ <rect x="-58" y="36" width="116" height="66" rx="24" fill="url(#gW)" filter="url(#sh)"/>
+ <circle cx="0" cy="68" r="14" fill="url(#gV)"/><circle cx="0" cy="68" r="14" fill="url(#gShine)"/>
+ <rect x="-92" y="44" width="26" height="48" rx="13" fill="url(#gW)"/><rect x="66" y="44" width="26" height="48" rx="13" fill="url(#gW)"/>
+ </g></svg>`;
+// a person (the human reviewer)
+const human=(s=1)=>`<svg width="${170*s}" height="${230*s}" viewBox="-85 -115 170 230" style="overflow:visible">
+ <ellipse cx="0" cy="108" rx="62" ry="9" fill="rgba(0,0,0,.45)"/>
+ <g class="float2"><path d="M-62 104c0-58 24-82 62-82s62 24 62 82z" fill="url(#gB)" filter="url(#sh)"/>
+ <path d="M-62 104c0-58 24-82 62-82s62 24 62 82z" fill="url(#gShine)"/>
+ <circle cx="0" cy="-40" r="44" fill="#f2c9a8" filter="url(#sh)"/><circle cx="0" cy="-40" r="44" fill="url(#gShine)"/>
+ <path d="M-44 -46c2-34 26-44 44-44s42 10 44 44c-14-12-30-16-44-16s-30 4-44 16z" fill="#3a2a22"/>
+ <circle cx="-15" cy="-36" r="4.5" fill="#2a1d18"/><circle cx="15" cy="-36" r="4.5" fill="#2a1d18"/>
+ <path d="M-12 -16q12 9 24 0" stroke="#2a1d18" stroke-width="4" fill="none" stroke-linecap="round"/></g></svg>`;
+// isometric slab
+function slab(x,y,a,b,h,g,dark){
+ return `<polygon points="${x-a},${y} ${x},${y+b} ${x},${y+b+h} ${x-a},${y+h}" fill="url(#${g})" style="filter:brightness(.78)"/>
+ <polygon points="${x},${y+b} ${x+a},${y} ${x+a},${y+h} ${x},${y+b+h}" fill="url(#${g})" style="filter:brightness(.55)"/>
+ <polygon points="${x},${y-b} ${x+a},${y} ${x},${y+b} ${x-a},${y}" fill="url(#${g})"/>
+ <polygon points="${x},${y-b} ${x+a},${y} ${x},${y+b} ${x-a},${y}" fill="url(#gShine)" opacity=".8"/>`;}
+const stopSign=(s=90,t='STOP')=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100" style="overflow:visible"><polygon points="30,2 70,2 98,30 98,70 70,98 30,98 2,70 2,30" fill="url(#gR)" stroke="#fff" stroke-width="5" filter="url(#sh)"/><polygon points="30,2 70,2 98,30 98,70 70,98 30,98 2,70 2,30" fill="url(#gShine)"/><text x="50" y="${t.length>5?58:62}" text-anchor="middle" fill="#fff" font-family="JB" font-weight="700" font-size="${t.length>5?17:24}">${t}</text></svg>`;
+const check=(on,c='#1f9d55')=>`<span style="display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;border:2.5px solid ${on?c:'#b9aca5'};background:${on?c:'#fff'}">${on?ic('check',18,'#fff',6):''}</span>`;
+// ---------- scenes ----------
+const SC={};
+SC.hook=()=>`
+ ${C(360,330,240,260,robot(1.05),'',A(0,'pop',0,3))}
+ ${C(700,300,300,250,`<div style="padding:22px 26px;text-align:right"><div class="row lbl" style="justify-content:space-between">סיכום מחקר ${ic('doc',30,'#b24a2a',4)}</div>
+   <div style="height:10px;border-radius:5px;background:#e5d9d1;margin:14px 0 8px"></div><div style="height:10px;width:80%;border-radius:5px;background:#e5d9d1;margin-bottom:18px"></div>
+   ${[1,2,3].map(i=>`<div class="row" style="margin:8px 0;justify-content:flex-start"><span class="pill src${i}" style="background:#f3e3da;color:#7a3a22;font-size:16px">מקור ${i}</span>
+    <span class="b q${i}" style="position:relative" ${A(1,'pop',i*.6,2)}>${`<span class="pill" style="background:#d22;color:#fff;padding:2px 10px">?</span>`}</span>
+    <span class="b k${i}" style="position:relative" ${A(2,'pop',2+i*.5)}><span class="pill" style="background:${i==3?'#d22':'#1f9d55'};color:#fff;padding:2px 9px">${i==3?'✗':'✓'}</span></span></div>`).join('')}
+   </div>`,'card',A(0,'up',.8,3))}
+ ${C(1010,320,180,240,human(1),'',A(2,'right',0.4,3))}
+ ${C(1010,165,190,52,`<span class="pill" style="background:linear-gradient(160deg,#5fe08a,#148a43);color:#fff;font-size:20px">אדם מאשר</span>`,'',A(2,'pop',1.2,3))}
+ ${C(640,130,900,70,'<div class="h2">הסוכן מחפש. <span class="acc">אדם מאשר.</span> ואז נכתב סיכום.</div>','',A(2,'up',3.5,3))}
+ ${C(640,160,900,80,'<div class="h1">מה נראה בסרטון</div>','',A(3,'up'))}
+ ${[['האפליקציה','win','gV'],['הטכנולוגיות','layers','gB'],['המושגים','bulb','gA'],['הקוד','code','gM']].map((x,i)=>
+   C(1040-i*265,370,220,210,`${disc(x[2],x[1],100)}<div class="lbl" style="margin-top:14px;font-size:26px">${x[0]}</div>`,'ctr',A(3,'pop',1.4+i*.9))).join('')}
+`;
+SC.app=()=>`
+ ${C(640,330,860,500,`<div style="height:44px;border-radius:18px 18px 0 0;background:linear-gradient(#efe8e2,#ddd3cb);display:flex;align-items:center;padding:0 18px;gap:8px;direction:ltr">
+   <i style="width:13px;height:13px;border-radius:50%;background:#ff5f57"></i><i style="width:13px;height:13px;border-radius:50%;background:#febc2e"></i><i style="width:13px;height:13px;border-radius:50%;background:#28c840"></i>
+   <span class="m" style="margin-left:18px;font-size:15px;color:#6b5d56">localhost:8501 · Research Agent</span></div>`,'card',A(0,'pop'))}
+ ${B(560,130,470,56,`<div class="row" style="justify-content:flex-start;gap:12px"><span style="display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(160deg,#7aa6ff,#2c59c9)">${ic('person',26)}</span>
+   <span class="chip" style="background:#e9f0ff;font-size:22px" id="typing"></span></div>`,'',A(0,'fade',.6))}
+ ${B(250,205,620,56,`<div class="row" style="justify-content:flex-start;gap:12px"><span style="display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(160deg,#ff9466,#e0330c)">${ic('search',24)}</span>
+   <span style="color:#3a2c26;font-size:21px;font-weight:600">מחפש ברשת<span id="dots"></span></span></div>`,'',A(1,'fade',0,2))}
+ ${[0,1,2].map(i=>B(780-i*250,280,220,120,`<div style="padding:14px 16px;color:#2a201c"><div class="row" style="gap:8px">${ic('globe',22,'#0e8a8a',4)}<b style="font-size:18px">מקור ${i+1}</b></div>
+   <div style="height:8px;border-radius:4px;background:#e6dcd5;margin:14px 0 8px"></div><div style="height:8px;width:70%;border-radius:4px;background:#e6dcd5"></div></div>`,'card',A(1,'up',1+i*.5,2),'background:linear-gradient(165deg,#fff,#f6f1ec)')).join('')}
+ ${B(270,205,740,330,`<div style="padding:18px 22px;color:#2a201c">
+   <div class="row" style="justify-content:space-between"><b style="font-size:24px">בדיקת מקורות</b><span class="pill" style="background:#fff1d6;color:#9a5a00;font-size:16px">${ic('pause',16,'#9a5a00',6)} הסוכן ממתין לך</span></div>
+   ${[0,1,2].map(i=>`<div class="row" style="margin-top:12px;padding:10px 12px;border-radius:12px;background:#f7f1ec;gap:14px"><span id="cb${i}">${check(false)}</span>
+     <div style="flex:1"><b style="font-size:18px">${['מחקר: סוללות מצב מוצק ב-2026','סקירה: יתרונות וחסרונות','פורום: מישהו כתב שזה עובד'][i]}</b>
+     <div class="m" style="font-size:13px;color:#8a7a72;text-align:right">${['https://nature.com/…','https://ieee.org/…','https://forum.example/…'][i]}</div></div></div>`).join('')}
+   <div class="row" style="margin-top:16px;gap:14px;justify-content:flex-start"><span class="pill" id="okb" style="background:linear-gradient(160deg,#5fe08a,#148a43);color:#fff;font-size:19px;padding:8px 22px">אישור</span>
+   <span class="pill" style="background:#efe4dd;color:#7a5a4c;font-size:19px;padding:8px 22px">דחייה + משוב</span></div></div>`,'',A(2,'up',0,4))}
+ ${B(0,0,40,40,ic('cursor',40),'',A(3,'fade',0.2,4),'z-index:5" id="cur')}
+ ${B(270,215,740,300,`<div class="row" style="align-items:flex-start;gap:14px"><span style="display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;background:linear-gradient(160deg,#ff9466,#e0330c);flex:none">${ic('doc',26)}</span>
+   <div class="card" style="padding:18px 22px;flex:1;background:#fff7f2"><b style="font-size:23px">סיכום: סוללות מצב מוצק</b>
+   <p style="font-size:19px;line-height:1.55;margin-top:10px;color:#4a3b34">סוללות עם אלקטרוליט מוצק במקום נוזל: בטוחות יותר ומחזיקות יותר. האתגר: ייצור בכמויות. <b class="acc">[1]</b> <b class="acc">[2]</b></p>
+   <div class="row" style="margin-top:12px;gap:8px;justify-content:flex-start"><span class="pill" style="background:#e3f6ea;color:#14713b;font-size:15px">✓ רק מקורות שאושרו</span></div></div></div>`,'',A(4,'up',.3))}
+`;
+SC.stack=()=>{
+ const tile=(cx,cy,g,icn,name,cap,an)=>C(cx,cy,250,190,`${disc(g,icn,86)}<div class="lbl m" style="margin-top:10px;font-size:24px">${name}</div><div style="font-size:17px;color:#d9c7bc;margin-top:4px">${cap}</div>`,'ctr',an);
+ return `
+ ${C(640,330,700,90,'<div class="h1">מי משתתף במשחק?</div>','',A(0,'up',0,1))}
+ <svg class="full">${[[1040,250],[640,180],[240,250]].map((p,i)=>`<path d="M640 420 L${p[0]} ${p[1]-52}" stroke="#ffb59a" stroke-width="3" stroke-dasharray="1" pathLength="1" opacity=".6"${A(4,'draw',.6+i*.3)}/>`).join('')}</svg>
+ ${tile(1040,250,'gB','win','Streamlit','הממשק: פייתון ← אתר',A(1,'pop'))}
+ ${tile(640,180,'gM','brain','Llama · Groq','המוח: מודל שפה מהיר',A(2,'pop'))}
+ ${tile(240,250,'gT','search','Tavily','חיפוש ברשת, תוצאות נקיות',A(3,'pop'))}
+ ${C(640,420,340,110,`<div class="row" style="gap:16px;justify-content:center">${disc('gV','link',70)}<div style="text-align:right"><div class="m" style="font-size:24px;font-weight:700">LangChain</div><div class="m" style="font-size:24px;font-weight:700">LangGraph</div></div></div><div style="font-size:16px;color:#d9c7bc">בונים ומריצים את הסוכן</div>`,'dark ctr',A(4,'pop'),'padding:10px')}
+ ${[['pytest','flask','בדיקות'],['Docker','box','אריזה'],['GitHub Actions','git','בדיקה אוטומטית']].map((x,i)=>
+   C(900-i*260,545,230,62,`<div class="row" style="gap:10px">${ic(x[1],28,'#ffb59a',4)}<div><div class="m" style="font-size:18px;font-weight:700">${x[0]}</div><div style="font-size:14px;color:#cdb9ad">${x[2]}</div></div></div>`,'dark ctr',A(5,'up',.8+i*1.2))).join('')}
+`;};
+SC.agent=()=>`
+ ${C(640,320,700,100,'<div class="h1">מה זה <span class="acc">סוכן</span>?</div>','',A(0,'up',0,1))}
+ ${C(980,300,250,230,`${disc('gM','chat',96)}<div class="lbl" style="margin-top:12px;font-size:26px">מודל שפה</div><div style="font-size:18px;color:#d9c7bc">יודע רק לכתוב טקסט</div>`,'ctr',A(1,'pop',0,4))}
+ ${C(980,490,300,60,`<div class="row" style="gap:22px;justify-content:center">${['globe','term'].map(n=>`<span style="position:relative;display:inline-block">${ic(n,40,'#cdb9ad',3.5)}<span style="position:absolute;inset:-4px">${ic('x',48,'#ff4a4a',5)}</span></span>`).join('')}<span style="font-size:18px;color:#cdb9ad">לא גולש, לא מריץ</span></div>`,'',A(1,'pop',3,2))}
+ ${C(640,300,260,150,`<div style="padding:14px 18px;text-align:right"><div class="row" style="gap:8px;justify-content:flex-start">${ic('doc',24,'#b5179e',4)}<b style="font-size:19px">בקשת כלי</b></div>
+   <div class="m" style="font-size:16px;margin-top:10px;text-align:left;line-height:1.6;color:#4a3b34">name: <b style="color:#b5179e">"search"</b><br>args: {query: "…"}</div></div>`,'card',A(2,'pop',.6,4),'" id="form')}
+ ${C(330,300,240,220,`${disc('gA','gear',96)}<div class="lbl" style="margin-top:12px;font-size:24px">הקוד שלנו</div><div style="font-size:17px;color:#d9c7bc">מפעיל את הכלי באמת</div>`,'ctr',A(3,'pop',0,4))}
+ ${C(330,480,230,46,`<span class="chip" style="background:#dff5f2;color:#0b6b6b">${ic('globe',20,'#0b6b6b',4)} תוצאה</span>`,'',A(3,'fade',1.4,4),'" id="res')}
+ <svg class="full">
+  <g ${A(4,'fade',0,5)}><circle cx="640" cy="330" r="170" fill="none" stroke="#5a463c" stroke-width="3" stroke-dasharray="8 10"/>
+  <circle id="orb" r="12" fill="url(#gV)" filter="url(#glow)"/></g></svg>
+ ${[['חושב','brain','gM',640,160],['מפעיל כלי','gear','gA',810,330],['קורא תוצאה','doc','gT',640,500],['חושב שוב','loop','gV',470,330]].map((x,i)=>
+   C(x[3],x[4],170,120,`${disc(x[2],x[1],70)}<div class="lbl" style="font-size:21px;margin-top:4px">${x[0]}</div>`,'ctr',A(4,'pop',.6+i*.9,5))).join('')}
+ ${C(640,330,160,60,'<div class="h2 acc">סוכן</div>','',A(4,'pop',4.6,5))}
+ ${C(860,330,300,250,`${disc('gT','search',100)}<div class="m" style="font-size:30px;font-weight:700;margin-top:12px">search</div><div style="font-size:19px;color:#d9c7bc">חיפוש ברשת עם Tavily</div>`,'dark ctr',A(5,'pop',.5))}
+ ${C(420,330,300,250,`${disc('gV','stamp',100)}<div class="m" style="font-size:30px;font-weight:700;margin-top:12px">approve</div><div style="font-size:19px;color:#d9c7bc">מגיש מקורות לאישור</div>`,'dark ctr',A(5,'pop',2.6))}
+`;
+const TRACK='M1170 300 L880 300 L640 300 L170 300';
+SC.graph=()=>`
+ <svg class="full">
+  <g ${A(0,'fade')}><path d="M1170 300 L170 300" stroke="#120c0a" stroke-width="22" stroke-linecap="round"/>
+  <path d="M1170 300 L170 300" stroke="#8a6f62" stroke-width="4" stroke-dasharray="2 16" stroke-linecap="round"/>
+  <path d="M1170 291 L170 291 M1170 309 L170 309" stroke="#c9b3a6" stroke-width="3"/></g>
+  <g ${A(2,'fade',.5)}><path d="M880 300 C 860 470, 620 500, 560 470 C 480 430, 470 330, 520 300" stroke="#120c0a" stroke-width="22" fill="none"/>
+  <path d="M880 300 C 860 470, 620 500, 560 470 C 480 430, 470 330, 520 300" stroke="#c9b3a6" stroke-width="3" fill="none" stroke-dasharray="1" pathLength="1" ${A(2,'draw',.5)}/></g>
+  <path id="route" d="M1170 300 L880 300 C 860 470, 620 500, 560 470 C 480 430, 470 330, 520 300 L880 300 L170 300" fill="none" stroke="none"/>
+ </svg>
+ ${C(1170,210,150,120,`${disc('gG','play',60)}<div class="m" style="font-size:18px;font-weight:700">START</div>`,'ctr',A(0,'pop',1))}
+ ${C(170,210,150,120,`${disc('gG','flag',60)}<div class="m" style="font-size:18px;font-weight:700">END</div>`,'ctr',A(0,'pop',2))}
+ ${C(880,200,200,140,`${disc('gM','brain',78)}<div class="m" style="font-size:22px;font-weight:700">model</div><div style="font-size:16px;color:#d9c7bc">המודל חושב</div>`,'ctr hl',A(1,'pop',1.2)+' data-hl="1"')}
+ ${C(560,545,200,140,`${disc('gA','gear',78)}<div class="m" style="font-size:22px;font-weight:700">tools</div><div style="font-size:16px;color:#d9c7bc">מפעילים כלים</div>`,'ctr hl',A(1,'pop',3.2)+' data-hl="1"')}
+ ${C(1000,390,160,40,'<span class="pill" style="background:#3b2d27;color:#ffcf9e;font-size:17px">ביקש כלי? כן</span>','',A(2,'pop',2.6))}
+ ${C(700,262,150,36,'<span class="pill" style="background:#3b2d27;color:#ffcf9e;font-size:17px">לא ← לסוף</span>','',A(2,'pop',5))}
+ ${C(845,445,90,110,`<svg width="90" height="110" viewBox="0 0 100 120" style="overflow:visible"><path d="M50 8l36 13v28c0 26-16 42-36 52C30 91 14 75 14 49V21z" fill="url(#gB)" stroke="#fff" stroke-width="4" filter="url(#sh)"/><path d="M50 8l36 13v28c0 26-16 42-36 52C30 91 14 75 14 49V21z" fill="url(#gShine)"/><path d="M36 54l10 10 18-20" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/></svg>`,'hl',A(4,'pop',.8)+' data-hl="4"')}
+ ${C(845,520,160,40,'<span class="pill" style="background:linear-gradient(160deg,#7aa6ff,#2c59c9);color:#fff;font-size:18px">השומר</span>','',A(4,'pop',1.6))}
+ <div class="b" id="train" style="left:0;top:0;width:0;height:0" ${A(3,'fade')}>
+  <div style="position:absolute;left:-70px;top:-78px;width:140px;height:80px">
+   <svg width="140" height="84" viewBox="0 0 140 84" style="overflow:visible"><rect x="6" y="10" width="128" height="54" rx="14" fill="url(#gV)" filter="url(#sh)"/><rect x="6" y="10" width="128" height="54" rx="14" fill="url(#gShine)"/>
+   <rect x="22" y="0" width="96" height="44" rx="9" fill="#6b4a32" stroke="#f3d7b8" stroke-width="3"/><rect x="58" y="-8" width="24" height="10" rx="4" fill="none" stroke="#f3d7b8" stroke-width="3"/>
+   <text x="70" y="29" text-anchor="middle" fill="#fff" font-family="JB" font-weight="700" font-size="18">state</text>
+   <circle cx="34" cy="70" r="11" fill="#2a1d18" stroke="#c9b3a6" stroke-width="4"/><circle cx="106" cy="70" r="11" fill="#2a1d18" stroke="#c9b3a6" stroke-width="4"/></svg></div>
+ </div>
+ ${C(260,470,300,140,`<div style="padding:12px 16px;text-align:right"><b style="font-size:19px">בתוך המזוודה (state)</b>
+   ${['שאלת המשתמש','תשובת המודל','תוצאת כלי'].map((t,i)=>`<div class="chip" style="margin-top:7px;font-size:15px;padding:5px 10px;background:${['#e9f0ff','#fbe6f8','#fff1d6'][i]}">${t}</div>`).join('')}</div>`,'card',A(3,'up',1.5))}
+`;
+SC.pause=()=>`
+ ${C(640,320,760,110,`<div class="h1 row" style="justify-content:center;gap:24px">לעצור ${disc('gR','pause',80)} ולהמשיך ${disc('gGr','play',80)}</div>`,'',A(0,'up',0,1))}
+ <svg class="full" ${A(1,'fade')}>
+  <path d="M1180 250 L150 250" stroke="#120c0a" stroke-width="20" stroke-linecap="round"/>
+  <path d="M1180 242 L150 242 M1180 258 L150 258" stroke="#c9b3a6" stroke-width="3"/>
+ </svg>
+ ${C(930,160,150,110,`${disc('gM','brain',62)}<div class="m" style="font-size:18px;font-weight:700">model</div>`,'ctr',A(1,'pop'))}
+ ${C(380,160,150,110,`${disc('gA','gear',62)}<div class="m" style="font-size:18px;font-weight:700">tools</div>`,'ctr',A(1,'pop',.3))}
+ ${C(660,160,120,110,`<svg width="70" height="84" viewBox="0 0 100 120" style="overflow:visible"><path d="M50 8l36 13v28c0 26-16 42-36 52C30 91 14 75 14 49V21z" fill="url(#gB)" stroke="#fff" stroke-width="4" filter="url(#sh)"/><path d="M36 54l10 10 18-20" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/></svg><div style="font-size:17px;font-weight:700">השומר</div>`,'ctr hl',A(1,'pop',.6)+' data-hl="3"')}
+ ${C(1080,110,110,70,`${ic('camera',54,'#ffd9c4',3.5)}<div style="font-size:15px;color:#d9c7bc">checkpointer</div>`,'ctr',A(1,'pop',.9))}
+ <div class="b" id="flash" style="left:0;top:0;width:220px;height:220px;margin:-110px;border-radius:50%;background:radial-gradient(#fff,rgba(255,255,255,0) 70%);opacity:0"></div>
+ <div class="b" id="ptrain" style="left:0;top:250px;width:0;height:0">
+   <svg style="position:absolute;left:-55px;top:-60px" width="110" height="66" viewBox="0 0 140 84"><rect x="6" y="10" width="128" height="54" rx="14" fill="url(#gV)" filter="url(#sh)"/><rect x="22" y="0" width="96" height="44" rx="9" fill="#6b4a32" stroke="#f3d7b8" stroke-width="3"/><text x="70" y="29" text-anchor="middle" fill="#fff" font-family="JB" font-weight="700" font-size="18">state</text><circle cx="34" cy="70" r="11" fill="#2a1d18" stroke="#c9b3a6" stroke-width="4"/><circle cx="106" cy="70" r="11" fill="#2a1d18" stroke="#c9b3a6" stroke-width="4"/></svg></div>
+ ${C(330,480,330,170,`<svg width="330" height="170" viewBox="0 0 330 170" style="overflow:visible"><rect x="10" y="10" width="310" height="150" rx="14" fill="url(#gT)" filter="url(#sh)"/><rect x="10" y="10" width="310" height="150" rx="14" fill="url(#gShine)"/>
+   ${[0,1].map(i=>`<rect x="26" y="${26+i*64}" width="278" height="52" rx="9" fill="#0a5656" stroke="#7ee6dc" stroke-width="2"/><rect x="250" y="${46+i*64}" width="40" height="9" rx="4.5" fill="#bff3ee"/>`).join('')}</svg>`,'',A(1,'up',1.5))}
+ ${B(185,428,140,30,'<span class="m" style="font-size:15px;color:#fff;font-weight:700">thread_id: a1</span>','hl',A(2,'fade',.3)+' data-hl="2"')}
+ ${B(185,492,140,30,'<span class="m" style="font-size:15px;color:#fff;font-weight:700">thread_id: b7</span>','',A(2,'fade',2))}
+ ${C(330,375,260,36,'<span class="pill" style="background:#3b2d27;color:#bff3ee;font-size:17px">מגירה לכל שיחה</span>','',A(2,'pop',1))}
+ <div class="b" id="photo" style="left:0;top:0;width:0;height:0;opacity:0"><div style="position:absolute;left:-38px;top:-30px;width:76px;height:60px;border-radius:6px;background:#fff;padding:5px;box-shadow:0 10px 20px -6px #000">
+   <div style="height:38px;border-radius:3px;background:linear-gradient(160deg,#ff9466,#e0330c);display:grid;place-items:center"><span class="m" style="font-size:12px;color:#fff;font-weight:700">state</span></div></div></div>
+ <div class="b" id="stop" style="left:660px;top:330px;width:0;height:0;opacity:0"><div style="position:absolute;left:-55px;top:-120px;width:110px;height:120px;transform-origin:50% 100%" id="stopArm">
+   <div style="position:absolute;left:52px;top:60px;width:6px;height:60px;background:#ddd;border-radius:3px"></div><div style="position:absolute;left:0;top:0">${stopSign(110,'interrupt')}</div></div></div>
+ ${C(660,385,260,40,`<span class="pill" style="background:#fff1d6;color:#9a5a00;font-size:18px">${ic('pause',16,'#9a5a00',6)} ממתין לאדם</span>`,'',A(4,'pop',.8,5))}
+ ${C(1020,470,170,230,human(.85),'',A(5,'right'))}
+ <div class="b" id="ticket" style="left:0;top:0;width:0;height:0;opacity:0"><div class="card" style="position:absolute;left:-130px;top:-42px;width:260px;height:84px;padding:10px 14px;background:linear-gradient(160deg,#fff6d8,#f2d58c);text-align:left">
+   <div class="m" style="font-size:15px;font-weight:700;color:#5a3d00">Command(resume=…)</div><div style="font-size:16px;color:#7a5600;text-align:right;margin-top:4px">${ic('ticket',20,'#7a5600',4)} החלטה: אישור</div></div></div>
+`;
+SC.arch=()=>{
+ const F=[['app.py','gV','הדף עצמו: המנצח','app.py'],['ui/','gB','רכיבים שמציירים את המסך','chat · header · hitl_panel · sidebar'],
+  ['services/','gT','הלוגיקה: "הפקידים"','state · chat · approval · source'],['agents/ + middleware/','gM','בונים את הסוכן ואת השומר','info_agent · hitl'],
+  ['tools/','gA','הכלים','search_tool · approve_tool'],['config/','gG','מפתחות והגדרות','settings']];
+ const words=['app.py','ui','services','agents','tools','config'], cues=[1,2,3,4,4,4];
+ const x0=300, y0=150, sp=64;
+ return `
+ ${C(640,640-560+15,640,60,'<div class="h2">הקוד בנוי <span class="acc">בשכבות</span>, כמו בניין</div>','',A(0,'up',0,1))}
+ <svg class="full">${F.map((f,i)=>`<g ${A(cues[i]+'@'+words[i],'drop',0)}>${slab(x0,y0+i*sp,104,52,26,f[1])}</g>`).slice().reverse().join('')}
+  ${F.map((f,i)=>`<path d="M${x0+112} ${y0+i*sp+6} L540 ${y0+i*sp+6}" stroke="#7d665b" stroke-width="2" stroke-dasharray="4 5" ${A(cues[i]+'@'+words[i],'fade',.4)}/>`).join('')}
+  <g ${A(0,'fade',2.5)}><path d="M120 170 L120 500" stroke="#ffb59a" stroke-width="5" marker-end="url(#ar)" stroke-linecap="round"/></g>
+ </svg>
+ ${B(40,520,170,60,'<div style="font-size:17px;color:#ffcfb8;text-align:center">קריאות רק<br>כלפי מטה</div>','',A(0,'fade',2.8))}
+ ${F.map((f,i)=>B(550,y0+i*sp-22,620,56,`<div class="row" style="gap:12px;justify-content:flex-start"><span style="width:14px;height:14px;border-radius:4px;background:${['#ff4a1c','#3b6fd8','#0e8a8a','#b5179e','#d98e04','#7a7f87'][i]};flex:none"></span>
+   <b class="m" style="font-size:21px">${f[0]}</b><span style="font-size:20px;color:#f0e2d9">${f[2]}</span>
+   <span class="b" style="position:static" ${A(5,'pop',1+i*.35)}>${ic('check',22,'#5fe08a',6)}</span></div><div class="m" style="font-size:14px;color:#ad978a;text-align:right;margin-right:26px">${f[3]}</div>`,'',A(cues[i]+'@'+words[i],'left',.3))).join('')}
+ ${C(860,560,460,52,`<span class="pill" style="background:linear-gradient(160deg,#5fe08a,#148a43);color:#fff;font-size:20px">22 בדיקות · בלי Streamlit · בלי מפתחות</span>`,'',A(5,'pop',3.4))}
+`;};
+SC.flow=()=>{
+ const L=[[1090,'ממשק','ui/chat.py','gB','win'],[820,'שירותים','chat_service','gT','gear'],[540,'הגרף','model · שומר · tools','gM','brain'],[230,'Tavily','חיפוש ברשת','gA','globe']];
+ const arrow=(x1,x2,y,txt,an,dash)=>`<g ${an}><path d="M${x1} ${y} L${x2} ${y}" stroke="#ffb59a" stroke-width="3.5" marker-end="url(#ar)" ${dash?'stroke-dasharray="8 7"':''}/>
+   <text x="${(x1+x2)/2}" y="${y-12}" text-anchor="middle" fill="#ffe3d6" font-family="R" font-weight="600" font-size="19">${txt}</text></g>`;
+ return `
+ <svg class="full">${L.map((l,i)=>`<path d="M${l[0]} 175 L${l[0]} 580" stroke="#5a463c" stroke-width="2.5" stroke-dasharray="6 8" ${A('0@'+['שאלה','אחת','מתחילתה','מתחילתה'][i],'fade',i*.4)}/>`).join('')}
+  ${arrow(1070,840,215,'נושא',A(1,'fade',.8)+' data-dim="2"')}
+  ${arrow(800,560,255,'invoke · הרכבת יוצאת',A('1@invoke','fade')+' data-dim="2"')}
+  ${arrow(520,250,350,'חפש',A('3@Tavily','fade',-.3)+' data-dim="4"')}
+  ${arrow(250,520,395,'3 מקורות',A('3@ומקבל','fade')+' data-dim="4"')}
+  ${arrow(560,1070,535,'⏸ עצר · חוזר לממשק',A('4@invoke','fade',-.2),1)}
+ </svg>
+ ${L.map((l,i)=>C(l[0],120,230,96,`<div class="row" style="gap:12px;justify-content:center">${disc(l[3],l[4],56)}<div style="text-align:right"><div style="font-size:21px;font-weight:700">${l[1]}</div><div class="m" style="font-size:14px;color:#d9c7bc">${l[2]}</div></div></div>`,'dark ctr',A('0@'+['שאלה','אחת','מתחילתה','מתחילתה'][i],'pop',i*.4))).join('')}
+ ${C(540,300,250,44,`<span class="chip" style="font-size:17px"><b class="m">search</b> עבר את השומר ${ic('check',18,'#1f9d55',6)}</span>`,'',A(2,'pop',.8)+' data-dim="3"')}
+ ${C(820,450,250,90,`<div class="row" style="gap:12px;justify-content:center">${ic('db',44,'#bff3ee',3.5)}<div style="text-align:right"><b style="font-size:19px">מטמון בצד</b><div style="font-size:15px;color:#d9c7bc">התוכן המלא</div></div></div>`,'dark',A('3@בצד','pop'),'padding:8px')}
+ <svg class="full"><path d="M560 410 C 640 420, 700 440, 700 450" stroke="#7ee6dc" stroke-width="3" fill="none" marker-end="url(#arw)" ${A('3@בצד','fade',.2)}/></svg>
+ ${C(470,455,200,40,`<span class="chip" style="font-size:16px;background:#fbe6f8">למודל: תקציר 150 תווים</span>`,'',A('3@תקציר','pop'))}
+ ${C(450,490,90,90,stopSign(84,'STOP'),'',A('4@עצור','pop'))}
+ ${C(1090,490,120,60,`<span class="pill" style="background:#fff1d6;color:#9a5a00;font-size:16px">${ic('camera',18,'#9a5a00',4)} תמונה נשמרה</span>`,'',A('4@תמונה','pop'))}
+`;};
+SC.rerun=()=>`
+ ${B(690,110,500,380,`<div style="padding:16px 22px;direction:ltr;text-align:left"><div class="m" style="font-size:15px;color:#8a7a72;margin-bottom:8px">app.py</div>
+   ${['st.set_page_config(…)','init_state()','render_header()','render_sidebar()','if agent_is_paused():','    render_hitl_panel()','else:','    render_chat()'].map((l,i)=>`<div class="m ln${i}" style="font-size:19px;line-height:38px;white-space:pre;color:#2a201c;border-radius:6px;padding:0 8px">${l}</div>`).join('')}</div>
+   <div id="beam" style="position:absolute;left:0;right:0;height:46px;background:linear-gradient(transparent,rgba(255,90,40,.35),transparent);top:0"></div>`,'card',A(0,'pop'),'overflow:hidden')}
+ ${C(940,535,420,44,`<span class="pill" style="background:#3b2d27;color:#ffcf9e;font-size:19px">${ic('loop',20,'#ffcf9e',4)} רץ מחדש מהשורה הראשונה, בכל לחיצה</span>`,'',A(0,'pop',2.4))}
+ ${C(340,300,340,370,`<svg width="340" height="370" viewBox="0 0 340 370" style="overflow:visible"><rect x="20" y="20" width="300" height="340" rx="18" fill="url(#gT)" filter="url(#sh)"/><rect x="20" y="20" width="300" height="340" rx="18" fill="url(#gShine)"/>
+   ${[0,1,2].map(i=>`<rect x="40" y="${80+i*92}" width="260" height="76" rx="10" fill="#0a5656" stroke="#7ee6dc" stroke-width="2"/><circle cx="276" cy="${118+i*92}" r="7" fill="#bff3ee"/>`).join('')}</svg>`,'',A(1,'pop',0,2))}
+ ${C(340,138,300,40,'<b class="m" style="font-size:21px">st.session_state</b>','',A(1,'fade',.2,2))}
+ ${['agent','thread_id','pending_sources'].map((n,i)=>C(320,212+i*92,230,40,`<span class="m" style="font-size:19px;color:#fff;font-weight:700">${n}</span>`,'',A('1@'+['הסוכן','מזהה','הממתינים'][i],'pop',0,2))).join('')}
+ ${C(340,210,280,170,`<svg width="280" height="170" viewBox="0 0 280 170" style="overflow:visible"><polygon points="140,8 272,85 140,162 8,85" fill="url(#gA)" filter="url(#sh)"/><polygon points="140,8 272,85 140,162 8,85" fill="url(#gShine)"/>
+   <text x="140" y="94" text-anchor="middle" fill="#2a1600" font-family="R" font-weight="700" font-size="24">הסוכן עצור?</text></svg>`,'',A(2,'pop',.5))}
+ <svg class="full"><path d="M340 300 L340 360" stroke="#ffb59a" stroke-width="4" marker-end="url(#ar)" ${A(2,'fade',1.8)}/></svg>
+ ${C(380,330,80,30,'<b style="color:#ffcf9e;font-size:19px">כן</b>','',A(2,'fade',1.8))}
+ ${C(340,460,300,150,`<div style="padding:12px 16px;text-align:right"><b style="font-size:18px">בדיקת מקורות</b>${[1,0,1].map(v=>`<div class="row" style="margin-top:8px;gap:10px">${check(v)}<div style="flex:1;height:9px;border-radius:5px;background:#e6dcd5"></div></div>`).join('')}</div>`,'card',A(2,'up',2.4))}
+`;
+SC.approve=()=>{
+ const src=(i)=>`<div style="padding:14px 16px;text-align:right"><div class="row" style="gap:10px;justify-content:flex-start"><span class="cbx" id="ac${i}">${check(false)}</span><b style="font-size:19px">מקור ${i+1}</b></div>
+   <div style="height:8px;border-radius:4px;background:#e6dcd5;margin:14px 0 8px"></div><div style="height:8px;width:75%;border-radius:4px;background:#e6dcd5"></div></div>`;
+ return `
+ ${[0,1,2].map(i=>`<div class="b" id="as${i}" style="left:0;top:0;width:0;height:0"><div class="card" style="position:absolute;left:-110px;top:-65px;width:220px;height:130px">${src(i)}</div></div>`).join('')}
+ ${C(640,330,1,1,'','',A(0,'fade'),'" id="asWrap')}
+ ${C(640,320,120,48,`<span class="pill" id="aok" style="background:linear-gradient(160deg,#5fe08a,#148a43);color:#fff;font-size:21px;padding:8px 26px">אישור</span>`,'',A(0,'pop',1.6,1))}
+ ${C(640,420,300,170,`<svg width="300" height="170" viewBox="0 0 300 170" style="overflow:visible"><rect x="10" y="20" width="280" height="140" rx="16" fill="url(#gA)" filter="url(#sh)"/><path d="M10 34l140 70 140-70" fill="none" stroke="#7a4600" stroke-width="4"/><rect x="10" y="20" width="280" height="140" rx="16" fill="url(#gShine)"/></svg>
+   <div class="m" style="position:absolute;left:0;right:0;top:118px;text-align:center;font-size:17px;font-weight:700;color:#3b2200">{"type": "edit", …}</div>`,'',A(1,'pop',0,2)+' id="env"')}
+ ${C(640,560,520,40,'<span class="pill" style="background:#3b2d27;color:#ffcf9e;font-size:18px">מחליף את מה שהמודל הגיש: רק 2 המקורות, עם התוכן המלא</span>','',A(1,'fade',2.5,2))}
+ ${C(170,330,220,190,`${disc('gM','brain',90)}<div class="m" style="font-size:20px;font-weight:700;margin-top:8px">approve → model</div><div style="font-size:16px;color:#d9c7bc">הגרף ממשיך</div>`,'ctr',A(2,'pop'))}
+ ${C(700,330,330,250,`<div style="padding:18px 22px;text-align:right"><div class="row" style="justify-content:space-between"><b style="font-size:22px">סיכום</b>${ic('doc',28,'#b24a2a',4)}</div>
+   ${[90,100,70,95,60].map(w=>`<div style="height:9px;width:${w}%;border-radius:5px;background:#e5d9d1;margin-top:12px"></div>`).join('')}
+   <div class="row" style="margin-top:14px;gap:8px;justify-content:flex-start"><span class="pill" style="background:#ffe3d6;color:#b23a12">[1]</span><span class="pill" style="background:#ffe3d6;color:#b23a12">[2]</span></div></div>`,'card',A(2,'pop',3.6,3))}
+ ${C(300,330,26,300,'<div style="width:14px;height:300px;border-radius:7px;background:linear-gradient(#ff6b6b,#b3121c);box-shadow:0 0 30px #ff4a4a"></div>','',A(3,'pop',0))}
+ ${C(300,150,70,70,ic('lock',56,'#ffd0d0',4),'',A(3,'pop',.4))}
+ ${C(760,560,560,44,'<span class="pill" style="background:#3b1414;color:#ffd0d0;font-size:19px">מקור 3 לא מגיע למודל: מובטח בקוד, לא רק בבקשה</span>','',A(3,'fade',1.5))}
+`;};
+SC.reject=()=>`
+ ${C(640,240,620,250,`<div style="padding:18px 22px;text-align:right"><b style="font-size:22px">בדיקת מקורות</b>
+   <div style="margin-top:14px;border:2px solid #e3d5cc;border-radius:12px;padding:12px;min-height:56px;font-size:21px;color:#2a201c;background:#fff"><span id="fb"></span><span id="caret" style="border-left:2px solid #333;margin-right:2px"></span></div>
+   <div class="row" style="margin-top:16px;gap:14px;justify-content:flex-start"><span class="pill" style="background:#efe4dd;color:#7a5a4c;font-size:19px;padding:8px 22px">אישור</span>
+   <span class="pill hl" data-hl="0" style="background:linear-gradient(160deg,#ff6b6b,#b3121c);color:#fff;font-size:19px;padding:8px 22px">דחייה + משוב</span></div></div>`,'card',A(0,'pop',0,1))}
+ ${C(1000,300,210,200,`<svg width="90" height="108" viewBox="0 0 100 120" style="overflow:visible"><path d="M50 8l36 13v28c0 26-16 42-36 52C30 91 14 75 14 49V21z" fill="url(#gB)" stroke="#fff" stroke-width="4" filter="url(#sh)"/><path d="M50 8l36 13v28c0 26-16 42-36 52C30 91 14 75 14 49V21z" fill="url(#gShine)"/></svg><div style="font-size:19px;font-weight:700">השומר</div><div style="font-size:15px;color:#d9c7bc">לא מריץ את approve</div>`,'ctr',A(1,'pop',0,2))}
+ ${C(280,300,210,200,`${disc('gM','brain',90)}<div class="m" style="font-size:20px;font-weight:700">model</div>`,'ctr',A(1,'pop',.3,2))}
+ <div class="b" id="rmsg" style="left:0;top:0;width:0;height:0;opacity:0"><div class="card" style="position:absolute;left:-150px;top:-40px;width:300px;height:80px;padding:10px 16px;text-align:right;background:linear-gradient(160deg,#fff,#ffe9e9)">
+   <b style="font-size:17px;color:#b3121c">המשתמש דחה</b><div style="font-size:16px;color:#4a3b34;margin-top:2px">סיבה: תביא מאמרים מדעיים</div></div></div>
+ <svg class="full" ${A(2,'fade',0,3)}><circle cx="640" cy="320" r="165" fill="none" stroke="#5a463c" stroke-width="3" stroke-dasharray="8 10"/><circle id="rorb" r="12" fill="url(#gV)" filter="url(#glow)"/></svg>
+ ${[['model','brain','gM',640,155],['search','search','gT',805,320],['⏸ בדיקה','shield','gB',640,485],['אדם','person','gV',475,320]].map((x,i)=>
+   C(x[3],x[4],160,110,`${disc(x[2],x[1],64)}<div class="m" style="font-size:19px;font-weight:700">${x[0]}</div>`,'ctr',A(2,'pop',.4+i*.6,3))).join('')}
+ ${C(640,320,190,60,'<div style="font-size:19px;color:#ffcf9e;font-weight:700;line-height:1.2">עד שהאדם<br>מרוצה</div>','',A(2,'pop',3.2,3))}
+ ${C(640,120,500,50,`<div class="h2" style="font-size:30px">${ic('x',30,'#ff4a4a',5)} באג: הסדר הפוך</div>`,'',A(3,'up',0,4))}
+ ${C(640,120,500,50,`<div class="h2" style="font-size:30px">${ic('check',30,'#5fe08a',6)} התיקון: קודם לנקות</div>`,'',A(4,'up'))}
+ ${[0,1].map(r=>{const y=r?420:250, ok=r==1, items=ok?[['ניקוי מטמון','trash','gG'],['המשך: חיפוש חדש','search','gT'],['3 מקורות בלוח','check','gGr']]:[['המשך: חיפוש חדש','search','gT'],['ניקוי מטמון','trash','gG'],['הלוח ריק','x','gR']];
+   const cue=ok?4:3;
+   return `<svg class="full" ${A(cue,'fade',.5)+(ok?'':' data-dim="4"')}><path d="M850 ${y} L770 ${y} M520 ${y} L440 ${y}" stroke="#ffb59a" stroke-width="4" marker-end="url(#ar)"/></svg>`+
+   items.map((it,i)=>C(970-i*330,y,240,96,`<div class="row" style="gap:12px;justify-content:center">${disc(it[2],it[1],54)}<b style="font-size:19px;text-align:right">${it[0]}</b></div>`,'dark',A(cue,'pop',(ok?.2:.6)+i*(ok?.6:2.6))+(ok?'':' data-dim="4"'),'display:flex;align-items:center;justify-content:center')).join('')}).join('')}
+`;
+SC.built=()=>{
+ const M=[['סוכן בסיסי','מודל + חיפוש','brain','gM'],['אדם בלולאה','אישור + זיכרון','person','gB'],['שכבות + בדיקות','Groq/Tavily מזויפים','flask','gT'],['Docker + CI','רובוט בודק כל שינוי','git','gG']];
+ const xs=[1060,780,500,220];
+ return `
+ <svg class="full"><path d="M1140 360 L140 360" stroke="#3b2d27" stroke-width="10" stroke-linecap="round"/>
+  ${[0,1,2].map(i=>`<path d="M${xs[i]} 360 L${xs[i+1]} 360" stroke="url(#gV)" stroke-width="10" stroke-linecap="round" stroke-dasharray="1" pathLength="1" ${A(['1@האישור','2@לשכבות','3@Docker'][i],'draw',-.8)}/>`).join('')}</svg>
+ ${C(640,130,700,60,'<div class="h2">איך זה נבנה, <span class="acc">שלב אחרי שלב</span></div>','',A(0,'up'))}
+ ${M.map((m,i)=>{const c=[1,1,2,3][i], w=[ 'פשוט','האישור','לשכבות','Docker'][i];
+  return C(xs[i],360,120,120,disc(m[3],m[2],104),'',A(c+'@'+w,'pop'))+
+   C(xs[i],490,250,90,`<div style="font-size:24px;font-weight:700">${m[0]}</div><div style="font-size:17px;color:#d9c7bc;margin-top:4px">${m[1]}</div>`,'ctr',A(c+'@'+w,'up',.3))+
+   C(xs[i],255,60,40,`<span class="m" style="font-size:20px;color:#ffb59a;font-weight:700">0${i+1}</span>`,'',A(c+'@'+w,'fade',.2));}).join('')}
+ ${C(640,580,640,46,`<div class="row" style="gap:12px;justify-content:center">${['pytest','docker build','healthcheck'].map((x,i)=>`<span class="pill m b" style="position:static;background:#123d2a;color:#8ff0b5;font-size:16px" ${A('3@בדיקות','pop',i*.7)}>✓ ${x}</span>`).join('')}</div>`,'',A('3@רובוט','fade'))}
+`;};
+SC.trade=()=>{
+ const K=[['ram','gG','זיכרון ב-RAM','מהיר ופשוט, אבל נמחק באתחול','Postgres checkpointer'],['users','gT','מטמון משותף','שני משתמשים עלולים לראות מקורות של אחר','מטמון לכל שיחה'],['stamp','gV','approve לא מחויב','אם המודל מדלג, אין עצירה','לחייב בגרף עצמו']];
+ return `${C(640,120,700,60,'<div class="h2">פשרות, <span class="acc">ומה אפשר לשפר</span></div>','',A(0,'up'))}
+ ${K.map((k,i)=>C(1030-i*390,360,340,360,`${disc(k[1],k[0],96)}<div style="font-size:26px;font-weight:700;margin-top:14px">${k[2]}</div>
+   <div style="font-size:19px;color:#e3d2c8;margin-top:10px;line-height:1.4;padding:0 18px">${k[3]}</div>
+   <div style="margin-top:18px"><span style="font-size:15px;color:#a8958a">שיפור:</span><br><span class="pill" style="margin-top:6px;background:linear-gradient(160deg,#5fe08a,#148a43);color:#fff;font-size:17px">${k[4]}</span></div>`,'dark ctr',A(i+1,'up',.2),'padding:20px')).join('')}
+`;};
+SC.end=()=>{
+ const S=[['מודל + כלים','brain','gM'],['רץ כגרף','layers','gV'],['עוצר לאישור','pause','gR'],['נשמר וממשיך','camera','gT']];
+ const xs=[1040,773,507,240];
+ return `
+ <svg class="full">${[0,1,2].map(i=>`<path d="M${xs[i]-70} 250 L${xs[i+1]+70} 250" stroke="#ffb59a" stroke-width="4" marker-end="url(#ar)" ${A(0,'fade',1+i*1.7)}/>`).join('')}</svg>
+ ${S.map((s,i)=>C(xs[i],270,200,170,`${disc(s[2],s[1],100)}<div style="font-size:22px;font-weight:700;margin-top:8px">${s[0]}</div>`,'ctr',A(0,'pop',.5+i*1.7))).join('')}
+ ${C(640,470,1100,60,`<div class="row" style="gap:16px;justify-content:center">${[['Streamlit','מציג'],['השירותים','מחליטים'],['LangGraph','מריץ'],['האדם','בשליטה']].map((x,i)=>`<span class="pill b" style="position:static;background:#3b2d27;color:#fff;font-size:21px" ${A('1@'+['מציג','מחליטים','מריץ','בשליטה'][i],'pop',-.3)}><b ${i==3?'class="acc"':''}>${x[0]}</b> ${x[1]}</span>`).join('')}</div>`,'',A(1,'fade'))}
+ ${C(640,580,700,70,'<div class="h1" style="font-size:44px">תודה שצפיתם</div>','',A(2,'up'))}
+`;};
+// ---------- runtime ----------
+const ease=p=>p<=0?0:p>=1?1:1-Math.pow(1-p,3);
+const back=p=>{if(p<=0)return 0;if(p>=1)return 1;const c=1.7;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2)};
+const cl=p=>Math.max(0,Math.min(1,p));
+const SCN=TL.scenes, root=document.getElementById('scenes'), els=[];
+SCN.forEach((s,i)=>{const d=document.createElement('div');d.className='scene';d.innerHTML=SC[s.id]();root.appendChild(d);els.push(d);
+ d.anim=[...d.querySelectorAll('[data-in]')].map(e=>({e,inn:tm(s,e.dataset.in)+(+e.dataset.d||0),fx:e.dataset.fx,out:e.dataset.out!==undefined?tm(s,e.dataset.out)-.25:1e9,dim:e.dataset.dim!==undefined?tm(s,e.dataset.dim):1e9}));
+ d.hls=[...d.querySelectorAll('[data-hl]')].map(e=>({e,c:e.dataset.hl.split(' ').map(Number)}));});
+// time of cue "c" or "c@word" (word position inside the sentence, by character share)
+function tm(s,k){k=String(k);const [c,w]=k.split('@');const q=s.cues[+c];if(!q)throw new Error('no cue '+k+' in '+s.id);if(!w)return q.t;const ix=q.text.indexOf(w);return q.t+(ix<0?0:q.d*ix/q.text.length);}
+document.getElementById('bar').innerHTML=SCN.map(s=>`<i style="flex:${s.end-s.start}"><u></u></i>`).join('');
+const bars=[...document.querySelectorAll('#bar u')];
+function at(s,c,d=0){return tm(s,c)+d}
+function P(t,s,c,d=0,dur=.8){return ease(cl((t-at(s,c,d))/dur))}
+function seek(t){
+ let si=0;SCN.forEach((s,i)=>{if(t>=s.start-.001)si=i});
+ const s=SCN[si];
+ els.forEach((e,i)=>e.style.display=i===si?'block':'none');
+ const d=els[si];
+ const next=SCN[si+1]?SCN[si+1].start:TL.total;
+ d.style.opacity=Math.min(cl((t-s.start+.15)/.45),cl((next-t)/.4));
+ for(const a of d.anim){
+  const p=cl((t-a.inn)/(a.fx==='draw'?1.2:.7)), o=cl((t-a.out)/.4), e=a.e;
+  let v=(a.fx==='pop'?back(p):ease(p));
+  const op=cl(ease(p)*(1-ease(o))*(t>a.dim?1-.6*cl((t-a.dim)/.5):1));
+  if(a.fx==='draw'){e.style.strokeDashoffset=1-ease(p);e.style.opacity=1-ease(o);continue;}
+  e.style.opacity=op;
+  const k=1-v;
+  e.style.translate=a.fx==='up'?`0 ${k*30}px`:a.fx==='left'?`${-k*40}px 0`:a.fx==='right'?`${k*60}px 0`:a.fx==='drop'?`0 ${-k*90}px`:'';
+  e.style.scale=a.fx==='pop'?`${.55+.45*v}`:'';
+  e.style.visibility=op<.005?'hidden':'visible';
+ }
+ const ci=s.cues.reduce((r,q,i)=>t>=q.t-.05?i:r,-1);
+ for(const h of d.hls){let lv=0;for(const c of h.c){const q=s.cues[c];if(!q)continue;lv=Math.max(lv,Math.min(cl((t-q.t)/.4),cl((q.t+q.d+GAP-t)/.4)))}h.e.style.setProperty('--h',lv)}
+ // idle motion
+ d.querySelectorAll('.float').forEach(g=>g.setAttribute('transform',`translate(0 ${Math.sin(t*1.7)*5})`));
+ d.querySelectorAll('.float2').forEach(g=>g.setAttribute('transform',`translate(0 ${Math.sin(t*1.4+1)*3})`));
+ d.querySelectorAll('.eyes').forEach(g=>{const b=(t%4.1)<.14;g.setAttribute('transform',b?'translate(0 -29) scale(1 .15) translate(0 29)':'')});
+ (TICK[s.id]||(()=>{}))(t,s,d,ci);
+ // subtitles
+ let sub='';const q=s.cues[ci];
+ if(q&&t<q.t+q.d+GAP*.8)sub=q.text;
+ const se=document.getElementById('sub');
+ if(se.dataset.t!==sub){se.dataset.t=sub;se.innerHTML=sub?`<span>${sub.replace(/([A-Za-z_][\w.()+-]*(?:\s+[A-Za-z_][\w.()+-]*)*)/g,'<bdi>$1</bdi>')}</span>`:''}
+ const ch=document.getElementById('chap');ch.querySelector('b').textContent=String(si).padStart(2,'0');ch.querySelector('span').textContent=s.title;
+ ch.style.opacity=cl((t-s.start)/.6);
+ bars.forEach((b,i)=>b.style.transform=`scaleX(${i<si?1:i>si?0:cl((t-s.start)/(s.end-s.start))})`);
+}
+const $=(d,sel)=>d.querySelector(sel);
+const lerp=(a,b,p)=>a+(b-a)*p;
+const TICK={
+ app(t,s,d,ci){
+  const word='סוללות מצב מוצק',p=cl((t-at(s,0,1.2))/1.6);$(d,'#typing').textContent=word.slice(0,Math.round(word.length*p))||'​';
+  $(d,'#dots').textContent='.'.repeat(1+Math.floor(t*3)%3);
+  [0,1].forEach(i=>{$(d,'#cb'+i).innerHTML=check(t>at(s,3,1.2+i*1.1))});
+  const cur=$(d,'#cur'), t0=at(s,3,.2);
+  const pts=[[900,560],[338,412],[338,466],[330,532]];
+  const seg=[0,1.2,2.3,3.4,4.6], tt=t-t0;let x=pts[0][0],y=pts[0][1];
+  for(let i=0;i<3;i++){if(tt>=seg[i]){const pp=ease(cl((tt-seg[i])/(seg[i+1]-seg[i]-.3)));x=lerp(pts[i][0],pts[i+1][0],pp);y=lerp(pts[i][1],pts[i+1][1],pp)}}
+  cur.style.left=x+'px';cur.style.top=y+'px';
+  const press=tt>4.4&&tt<4.8;$(d,'#okb').style.transform=press?'scale(.92)':'';
+ },
+ agent(t,s,d){
+  const f=$(d,'#form');const p=P(t,s,3,.6,1.4);f.style.left=(510-300*p)+'px';
+  const r=$(d,'#res');const q=P(t,s,3,2.6,2.2);r.style.left=(215+650*q)+'px';r.style.top=(457-170*Math.sin(Math.PI*q)*.6)+'px';
+  const o=$(d,'#orb');const a=(t-at(s,4))*1.1-Math.PI/2;o.setAttribute('cx',640+170*Math.cos(a));o.setAttribute('cy',330+170*Math.sin(a));
+ },
+ graph(t,s,d){
+  const r=$(d,'#route'),L=r.getTotalLength(),tr=$(d,'#train');
+  const u=((t-at(s,3))/9);const f=u<0?0:(u%1);const pt=r.getPointAtLength(L*f);
+  tr.style.left=pt.x+'px';tr.style.top=(pt.y-4)+'px';
+ },
+ pause(t,s,d){
+  const tr=$(d,'#ptrain');
+  const K=[[at(s,1),1220],[at(s,1,1.6),930],[at(s,2,.5),930],[at(s,3,1),700],[at(s,5,4.5),700],[at(s,5,7),380]];
+  let x=K[0][1];for(let i=0;i<K.length-1;i++){if(t>=K[i][0]){x=lerp(K[i][1],K[i+1][1],ease(cl((t-K[i][0])/(K[i+1][0]-K[i][0]))))}}
+  tr.style.left=x+'px';
+  const fl=$(d,'#flash'),f1=at(s,1,1.6),f2=at(s,4,.3);const fv=Math.max(Math.max(0,1-Math.abs(t-f1)/.25),Math.max(0,1-Math.abs(t-f2)/.25));
+  fl.style.opacity=fv;fl.style.left=(t<f1+1?930:700)+'px';fl.style.top='200px';
+  const ph=$(d,'#photo');let pv=0,px=0,py=0;
+  const fly=(t0,x0,y0,x1,y1)=>{const p=ease(cl((t-t0)/1));if(t>=t0&&t<t0+1.3){pv=Math.min(1,(t0+1.3-t)/.3);px=lerp(x0,x1,p);py=lerp(y0,y1,p)-Math.sin(Math.PI*p)*60}};
+  fly(f1,930,200,330,450);fly(f2,700,200,330,450);fly(at(s,5,3.2),330,450,700,200);
+  ph.style.opacity=pv;ph.style.left=px+'px';ph.style.top=py+'px';
+  const st=$(d,'#stop'),sp=back(cl((t-at(s,3,1.2))/.8)),so=cl((t-at(s,5,4.2))/.4);
+  st.style.opacity=t>at(s,3,1.2)?1-so:0;$(d,'#stopArm').style.transform=`rotate(${(1-sp)*-90}deg)`;
+  const tk=$(d,'#ticket'),tp=ease(cl((t-at(s,5,1.4))/1.6));tk.style.opacity=t>at(s,5,1.2)?Math.min(1,(t-at(s,5,1.2))/.3)*(1-cl((t-at(s,5,3.4))/.4)):0;
+  tk.style.left=lerp(1000,760,tp)+'px';tk.style.top=lerp(380,330,tp)+'px';
+ },
+ rerun(t,s,d){
+  const b=$(d,'#beam');const per=2.4,u=((t-at(s,0,1))%per)/per;b.style.top=(40+u*320)+'px';b.style.opacity=t>at(s,0,1)?1:0;
+  const on=t>at(s,2,.5);[4,5].forEach(i=>{$(d,'.ln'+i).style.background=on?'rgba(255,190,80,.35)':''});
+ },
+ approve(t,s,d){
+  const base=[[980,190],[700,190],[420,190]];
+  [0,1].forEach(i=>$(d,'#ac'+i).innerHTML=check(t>at(s,0,.4+i*.7)));
+  $(d,'#aok').style.transform=(t>at(s,0,2.6)&&t<at(s,0,2.9))?'scale(.9)':'';
+  for(let i=0;i<3;i++){const e=$(d,'#as'+i);let [x,y]=base[i];let op=1,sc=1;
+   if(i<2){const p=P(t,s,1,.4+i*.4,1);x=lerp(x,640+(i?-30:30),p);y=lerp(y,400,p);sc=1-.55*p;op=1-cl((t-at(s,1,1.6+i*.4))/.3)}
+   else{const g=P(t,s,1,.2,.6);op=1-.6*g;const p=P(t,s,3,.2,1.2);x=lerp(420,400,p);y=lerp(190,330,p);op=Math.max(op,p);const k=t-at(s,3,1.4);if(k>0){x=400+Math.sin(k*30)*10*Math.max(0,1-k*2)}}
+   e.style.left=x+'px';e.style.top=y+'px';e.style.transform=`scale(${sc})`;e.style.opacity=op*cl((t-s.start)/.4);
+   e.style.filter=i==2&&t>at(s,1,.2)?'grayscale(1)':'';}
+  const env=$(d,'#env');const ep=P(t,s,2,.3,1.4);env.style.left=lerp(490,20,ep)+'px';env.style.top=lerp(335,250,ep)+'px';env.style.scale=String(1-.5*ep);
+ },
+ reject(t,s,d){
+  const txt='תביא מאמרים מדעיים',p=cl((t-at(s,0,1.2))/2);$(d,'#fb').textContent=txt.slice(0,Math.round(txt.length*p));
+  $(d,'#caret').style.opacity=(Math.floor(t*2)%2)?0:1;
+  const m=$(d,'#rmsg');const q=P(t,s,1,1.4,2.6);m.style.opacity=t>at(s,1,1.2)&&t<at(s,2)?1:0;m.style.left=lerp(1000,280,q)+'px';m.style.top=(470-Math.sin(Math.PI*q)*60)+'px';
+  const o=$(d,'#rorb');const a=(t-at(s,2))*1.3-Math.PI/2;o.setAttribute('cx',640+165*Math.cos(a));o.setAttribute('cy',320+165*Math.sin(a));
+ }
+};
+window.seek=seek;window.TOTAL=TL.total;
+seek(0);
+</script></body></html>
